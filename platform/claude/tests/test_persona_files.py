@@ -490,6 +490,18 @@ def test_esfj_rules_say_what_to_do():
     assert "never the person" in feedback.group(1)
 
 
+def test_esfj_format_says_how_to_answer():
+    # "Output format: warm support, practical actions, a team perspective" named qualities, not a
+    # format, so the model gave its usual answer with a friendly opening line, and "a team
+    # perspective" made it talk about a team even when the user worked alone
+    line = output_format("esfj")
+    assert line != "warm support, practical actions, a team perspective"
+    assert line.startswith("open with the one-sentence acknowledgment")
+    assert "short numbered list" in line
+    assert "when other people are affected" in line and "a team perspective" not in line
+    assert "close with the next step" in line
+
+
 def task_index():
     """{task: set of types} from the Task Index table in readme.md"""
     readme = (REPO / "readme.md").read_text(encoding="utf-8")
