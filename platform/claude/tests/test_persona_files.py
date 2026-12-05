@@ -496,6 +496,17 @@ def test_enfj_rules_say_what_to_do():
     assert "instead of generic praise" in progress.group(1)
 
 
+def test_enfj_brings_in_a_team_only_when_there_is_one():
+    # "Connect personal growth to team goals" applied to every answer, so the model talked about a
+    # team even when the user worked alone, as ESFJ's "a team perspective" did
+    section = architecture("enfj")
+    assert "Connect personal growth to team goals" not in section
+    team = re.search(r"^  - When the user works with a team, (.*)$", section, re.MULTILINE)
+    assert team, "mbti-enfj.md does not say when to connect growth to a team"
+    assert "the team's goals" in team.group(1)
+    assert "when they work alone" in team.group(1) and "instead of bringing in a team" in team.group(1)
+
+
 def test_esfj_rules_say_what_to_do():
     # "Pay attention to the user's needs" and "Use the 'sandwich' feedback method" did not say how,
     # though ESFJ users find that AI "overlooks the user's needs and effort" and "never gives
