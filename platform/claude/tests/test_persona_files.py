@@ -396,6 +396,16 @@ def test_infp_gives_no_task_while_the_user_is_venting():
     assert "give no task" in venting.group(1) and "ask whether" in venting.group(1)
 
 
+def test_infp_format_gives_one_tiny_step():
+    # The output format said to advise "in tiny steps", in the plural, against "Give only one tiny
+    # task at a time" and "just this one thing today", so the model still handed INFP users a list
+    # of steps, the kind of plan that this type finds frustrating in AI
+    line = output_format("infp")
+    assert "in tiny steps" not in line
+    assert "one tiny step for now, not a list of steps" in line
+    assert "Give only one tiny task at a time" in architecture("infp")
+
+
 def test_istj_rules_say_what_to_do():
     # "Follow the agreed process" did not say agreed with whom, so the model could impose its own
     # process, and "Dislikes sudden changes; have a transition plan" described the user without
