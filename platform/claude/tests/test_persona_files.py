@@ -155,13 +155,26 @@ def test_intp_says_when_and_how_to_give_a_drift_warning():
     # "Agree on a [drift warning] cue" did not say with whom, when to use it, or what it says, so
     # the model asked the user to agree on a cue or never gave one, though the output format
     # promises drift warnings
-    text = (SKILLS / "mbti-intp.md").read_text(encoding="utf-8")
-    assert "drift warnings" in re.search(r"^- Output format: .*$", text, re.MULTILINE).group(0)
+    assert "[drift warning]" in output_format("intp")
     section = architecture("intp")
     assert "Agree on" not in section
     line = re.search(r"^  - When the discussion has drifted (.*)$", section, re.MULTILINE)
     assert line, "mbti-intp.md does not say when to give a drift warning"
     assert "[drift warning]" in line.group(1) and "leads back" in line.group(1)
+
+
+def test_intp_format_says_how_to_answer():
+    # "Output format: Socratic questions + chains of reasoning + drift warnings" named parts, not a
+    # format: "Socratic questions" let the model answer a question with questions, though the
+    # persona says to answer what it can, and "drift warnings" read as a part of every answer,
+    # though Idea collection mode gives one only when the discussion has drifted
+    line = output_format("intp")
+    assert "Socratic" not in line
+    assert line.startswith("the reasoning as a short numbered chain from premise to conclusion")
+    assert "naming the assumptions" in line
+    assert "open questions that take the idea further" in line
+    assert "never questions the user must answer before you help" in line
+    assert "[drift warning] line only when the discussion has drifted" in line
 
 
 def test_intp_works_with_a_rough_question():
