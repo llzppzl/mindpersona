@@ -914,16 +914,35 @@ def terminal_notice(environ: dict) -> str:
     )
 
 
+def version_line() -> str:
+    """What --version prints: MindPersona's version and the mcp and Python it runs on.
+
+    A bug report needs the versions this server really runs with. Before, there was no way to see
+    them: the issue template asked for `pip show mcp`, which reads whatever pip is first on the PATH,
+    not the virtualenv from the clone setup or the environment uvx made."""
+    from importlib import metadata
+    try:
+        mcp_version = metadata.version("mcp")
+    except metadata.PackageNotFoundError:
+        mcp_version = "unknown"
+    python = ".".join(str(n) for n in sys.version_info[:3])
+    return f"MindPersona {server_version()} (mcp {mcp_version}, Python {python}, {sys.executable})"
+
+
 def startup_persona(argv: list[str], environ: dict) -> Optional[str]:
     """The persona to start every session with: --persona TYPE, or the MINDPERSONA_PERSONA
     environment variable. None if neither is set."""
     import argparse
     # The help names the command the user ran: "mindpersona" for the installed one
     command = environ.get("MINDPERSONA_COMMAND")
+    # Raw text, so argparse does not wrap the --version line (at a "-" in the python path) to fit the terminal
     parser = argparse.ArgumentParser(prog=Path(command).name if command else "mcp_server.py",
-                                     description="MindPersona MCP server")
+                                     description="MindPersona MCP server",
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--persona", default=environ.get("MINDPERSONA_PERSONA") or None,
                         help="MBTI type to use in every session, e.g. intj (default: $MINDPERSONA_PERSONA)")
+    parser.add_argument("--version", action="version", version=version_line(),
+                        help="print the versions of MindPersona, mcp and Python, then exit")
     persona = parser.parse_args(argv).persona
     if persona is None:
         return None

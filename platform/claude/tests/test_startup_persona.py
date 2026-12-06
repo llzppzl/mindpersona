@@ -37,6 +37,29 @@ def test_persona_from_argument_or_environment():
     assert startup_persona(["--persona", "entj"], {"MINDPERSONA_PERSONA": "infp"}) == "entj"
 
 
+def test_version_prints_mindpersona_mcp_and_python_versions():
+    # A bug report needs the versions the server really runs with; the issue template asked for
+    # `pip show mcp`, which reads the first pip on the PATH, not the server's virtualenv
+    import re
+    import subprocess
+    from importlib import metadata
+    result = subprocess.run([sys.executable, str(SERVER), "--version"], capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stderr
+    pyproject = (SERVER.parent.parent.parent / "pyproject.toml").read_text(encoding="utf-8")
+    version = re.search(r'^version = "(.+)"$', pyproject, re.MULTILINE).group(1)
+    python = ".".join(str(n) for n in sys.version_info[:3])
+    assert result.stdout.strip() == (f"MindPersona {version} (mcp {metadata.version('mcp')}, "
+                                     f"Python {python}, {sys.executable})")
+
+
+def test_bug_report_asks_for_the_server_version():
+    template = (SERVER.parent.parent.parent / ".github" / "ISSUE_TEMPLATE" / "bug_report.md").read_text(encoding="utf-8")
+    assert "pip show mcp" not in template
+    assert "mindpersona --version" in template and "mcp_server.py --version" in template
+    # Claude Code shows MCP prompts as /mcp__<server>__<prompt>, not /mbti-intj
+    assert "`/mbti-intj`" not in template and "/mcp__mindpersona__mbti-intj" in template
+
+
 def test_unknown_persona_stops_with_the_valid_types():
     for args, env in [(["--persona", "abcd"], {}), ([], {"MINDPERSONA_PERSONA": "../x"})]:
         with pytest.raises(SystemExit) as e:

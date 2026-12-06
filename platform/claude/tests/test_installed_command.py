@@ -76,6 +76,8 @@ def test_installed_command_names_itself_in_help_and_in_a_terminal(tmp_path):
     env = dict(os.environ, HOME=str(tmp_path))
     usage = subprocess.run([command, *base_args, "--help"], env=env, capture_output=True, text=True, timeout=60)
     assert usage.stdout.startswith("usage: mindpersona ")
+    version = subprocess.run([command, *base_args, "--version"], env=env, capture_output=True, text=True, timeout=60)
+    assert re.fullmatch(r"MindPersona \d+\.\d+\.\d+ \(mcp \d[^,]*, Python \d+\.\d+\.\d+, .+\)\n", version.stdout), version
 
     code, output = run_in_terminal([command, *base_args], env)
     assert code == 0

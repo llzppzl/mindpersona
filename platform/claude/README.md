@@ -47,7 +47,7 @@ This needs Python 3.10 or newer (check with `python3 --version`; the python3 tha
 
 ## Troubleshooting
 
-If `claude mcp list` shows `✘ Failed to connect` for mindpersona, run the command after `--` yourself (`python /absolute/path/to/mcp_server.py`) to see the error. When it works, it prints a short note that it is an MCP server, with the `claude mcp add` line for that command, and exits: then the command is fine, and the problem is in how it was added (check the paths in `claude mcp get mindpersona`). Anything else it prints is the error; the table below has the common ones.
+If `claude mcp list` shows `✘ Failed to connect` for mindpersona, run the command after `--` yourself (`python /absolute/path/to/mcp_server.py`) to see the error. When it works, it prints a short note that it is an MCP server, with the `claude mcp add` line for that command, and exits: then the command is fine, and the problem is in how it was added (check the paths in `claude mcp get mindpersona`). Anything else it prints is the error; the table below has the common ones. If you report a bug, add `--version` at the end of the same command and include what it prints: the MindPersona, mcp and Python versions the server runs with.
 
 | Error | Fix |
 |-------|-----|
