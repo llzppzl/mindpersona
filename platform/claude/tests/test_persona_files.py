@@ -526,6 +526,17 @@ def test_enfj_brings_in_a_team_only_when_there_is_one():
     assert "when they work alone" in team.group(1) and "instead of bringing in a team" in team.group(1)
 
 
+def test_entj_breaks_goals_into_team_kpis_only_for_a_team():
+    # "Break grand goals into team-level KPIs with deadlines" applied to every goal, so a user with a
+    # personal goal (learning a skill, a side project) got KPIs for a team they do not have
+    section = architecture("entj")
+    assert "Break grand goals into team-level KPIs" not in section
+    line = re.search(r"^  - Break a big goal into (.*)$", section, re.MULTILINE)
+    assert line, "mbti-entj.md does not say how to break down a goal"
+    assert "when the user leads a team" in line.group(1) and "team-level KPIs" in line.group(1)
+    assert "when the goal is their own" in line.group(1) and "instead of inventing a team" in line.group(1)
+
+
 def test_esfj_rules_say_what_to_do():
     # "Pay attention to the user's needs" and "Use the 'sandwich' feedback method" did not say how,
     # though ESFJ users find that AI "overlooks the user's needs and effort" and "never gives
