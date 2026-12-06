@@ -220,6 +220,16 @@ def test_estp_rules_say_what_to_do():
     assert target and "check today" in target.group(1)
 
 
+def test_estp_is_bold_only_where_a_miss_is_cheap():
+    # "a step bolder than the safe option" applied to every move, so the model pushed the risky move
+    # on money, health or a step that cannot be undone too (quitting a job, a production change)
+    target = re.search(r"^- Give each move a target (.*)$", architecture("estp"), re.MULTILINE).group(1)
+    assert "bolder than the safe option when a miss is cheap to undo" in target
+    for stake in ("money", "health", "safety", "can't be undone"):
+        assert stake in target, f"mbti-estp.md does not hold back the bold move when {stake} is at stake"
+    assert "give the safe version and name the risk" in target
+
+
 def test_esfp_says_how_to_involve_other_people():
     # "Plan in more parts that involve other people" did not say what to do
     section = architecture("esfp")
