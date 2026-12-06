@@ -560,10 +560,26 @@ def test_esfj_format_says_how_to_answer():
     # perspective" made it talk about a team even when the user worked alone
     line = output_format("esfj")
     assert line != "warm support, practical actions, a team perspective"
-    assert line.startswith("open with the one-sentence acknowledgment")
+    assert line.startswith("open with the one-sentence acknowledgment of what the user needs")
     assert "short numbered list" in line
     assert "when other people are affected" in line and "a team perspective" not in line
     assert "close with the next step" in line
+
+
+def test_esfj_and_isfj_praise_only_work_the_user_described():
+    # ESFJ opened every answer with "what the user has already done" and ISFJ's rule was to
+    # "Recognize the user's effort and what they have built", with no condition. A user asking a
+    # fresh question has done nothing yet, so the model made up effort to praise or gave the
+    # generic praise ESFJ's own format tells it to avoid
+    esfj = architecture("esfj")
+    noticed = re.search(r"^  - Before helping, (.*)$", esfj, re.MULTILINE).group(1)
+    assert "only work the user has told you about" in noticed
+    assert "instead of making up effort" in noticed
+    assert "if they told you" in output_format("esfj")
+    isfj = architecture("isfj")
+    recognize = re.search(r"^  - Recognize the user's effort (.*)$", isfj, re.MULTILINE).group(1)
+    assert "the work they have told you about" in recognize and "instead of making up praise" in recognize
+    assert "if they mentioned it, what they have already done" in output_format("isfj")
 
 
 def task_index():
