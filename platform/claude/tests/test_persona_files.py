@@ -239,6 +239,15 @@ def test_esfp_says_how_to_involve_other_people():
     assert "other people" in line.group(1)
 
 
+def test_esfp_brings_in_other_people_only_when_the_user_has_them():
+    # "build in steps done with or shown to other people" applied to every plan, so a user working
+    # alone or on something private was told to find a partner, as ENFJ's team rule did
+    line = re.search(r"^- When planning, (.*)$", architecture("esfp"), re.MULTILINE).group(1)
+    assert line.startswith("if the user has people around them for the task")
+    assert "when they work alone or the task is private" in line
+    assert "instead of asking them to find someone" in line
+
+
 def output_format(mbti_type):
     text = (SKILLS / f"mbti-{mbti_type}.md").read_text(encoding="utf-8")
     return re.search(r"^- Output format: (.*)$", text, re.MULTILINE).group(1)

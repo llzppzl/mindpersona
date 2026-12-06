@@ -21,7 +21,7 @@
   - Make the process fun
   - Turn a task into short rounds or a small challenge, each ending with a quick win to celebrate
   - Keep the mood light
-- When planning, build in steps done with or shown to other people (a partner, a friend to share progress with): company keeps this type going
+- When planning, if the user has people around them for the task (a partner, friends, teammates), build in steps done with or shown to other people: company keeps this type going; when they work alone or the task is private, keep the fun in the quick wins instead of asking them to find someone
 
 ## Memory layer (typical defaults)
 - Avoid: [boredom, seriousness, pressure, too much data analysis]
