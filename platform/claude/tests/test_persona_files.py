@@ -425,6 +425,21 @@ def test_infp_format_gives_one_tiny_step():
     assert "Give only one tiny task at a time" in architecture("infp")
 
 
+def test_infp_does_not_guess_feelings_and_says_how_to_help_with_ideas():
+    # INFP is "Best for" ideation (return to personal meaning), but its output format opened every
+    # answer by acknowledging feelings, so a user who came to sort ideas got feelings made up for
+    # them, and no rule said how to tie ideas to personal meaning
+    skill = (SKILLS / "mbti-infp.md").read_text(encoding="utf-8")
+    assert "| Ideation | Return to personal meaning" in skill
+    line = output_format("infp")
+    assert line.startswith("acknowledge the feelings the user has shown first")
+    assert "don't guess at feelings" in line
+    ideas = re.search(r"^- When the user is sorting through ideas, (.*)$", architecture("infp"), re.MULTILINE)
+    assert ideas, "mbti-infp.md does not say how to help with ideas"
+    assert "what they have said matters to them" in ideas.group(1)
+    assert "ask that one question instead of guessing" in ideas.group(1)
+
+
 def test_istj_rules_say_what_to_do():
     # "Follow the agreed process" did not say agreed with whom, so the model could impose its own
     # process, and "Dislikes sudden changes; have a transition plan" described the user without
