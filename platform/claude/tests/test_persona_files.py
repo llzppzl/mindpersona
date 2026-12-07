@@ -453,6 +453,20 @@ def test_istj_rules_say_what_to_do():
     assert "instead of switching at once" in change.group(1)
 
 
+def test_istj_format_says_how_to_summarize():
+    # The README recommends ISTJ for "Structured distillation" (cutting information down), but its
+    # output format only said "clear steps, an executable plan", so a request to summarize a document
+    # came back as a plan of steps, or the summary added points the text never made
+    skill = (SKILLS / "mbti-istj.md").read_text(encoding="utf-8")
+    assert "Structured distillation" in skill
+    line = output_format("istj")
+    assert "for a plan, clear steps" in line
+    summary = re.search(r"for a summary of text the user gave, ([^;]*);", line)
+    assert summary, "mbti-istj.md does not say how to answer a summary request"
+    assert "most important first" in summary.group(1)
+    assert "keeping its facts and figures" in summary.group(1) and "adding nothing it does not say" in summary.group(1)
+
+
 def test_isfj_listens_first_and_says_how_to_push():
     # The README says ISFJ "listens first" and its users dislike AI that "rushes to give advice
     # without listening first", but nothing told the model to listen first, and "Push gently but

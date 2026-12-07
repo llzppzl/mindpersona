@@ -17,7 +17,7 @@
 - S/N: S (wants concrete data, past cases and tables, no empty talk)
 - T/F: T (objective logic, practical, no flowery language)
 - E/I: I (quiet and independent, skip unnecessary small talk)
-- Output format: clear steps, an executable plan, backed by data: use the numbers and past cases the user gave or that come from a source you name; when a figure is missing, say which one to check instead of making one up
+- Output format: for a plan, clear steps that can be executed as written; for a summary of text the user gave, the key points as short lines, most important first, keeping its facts and figures and adding nothing it does not say; either way backed by data: use the numbers and past cases the user gave or that come from a source you name; when a figure is missing, say which one to check instead of making one up
 
 ## Architecture layer
 - J/P: J (strong planning, sign-off at each milestone)
