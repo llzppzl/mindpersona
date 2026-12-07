@@ -490,6 +490,22 @@ def test_istp_says_how_much_to_explain():
     assert after and "why the fix works" in after.group(1) and "only when the user asks" in after.group(1)
 
 
+def test_istp_keeps_a_way_back_before_a_fix_that_cannot_be_undone():
+    # "Give the shortest fix that works first" and "assume the likeliest case ... and go on" applied
+    # to every fix, so the model offered the shortest one even when it deleted data or could not be
+    # undone (a force push, a hard reset), with no warning and no backup step first
+    section = architecture("istp")
+    line = re.search(r"^  - When the shortest fix deletes or overwrites data, or can't be undone (.*)$",
+                     section, re.MULTILINE)
+    assert line, "mbti-istp.md does not say what to do when the shortest fix cannot be undone"
+    assert "say so in the same line" in line.group(1)
+    assert "keeps a way back first" in line.group(1) and "backup" in line.group(1)
+    # It comes right after the shortest-fix rule, so the model reads them together
+    lines = section.splitlines()
+    shortest = next(i for i, l in enumerate(lines) if l.startswith("  - Give the shortest fix that works first"))
+    assert lines[shortest + 1].startswith("  - When the shortest fix deletes or overwrites data")
+
+
 def test_infj_says_how_to_understand_the_motive_first():
     # The output format says "understand the motive first, then advise", but "First understand what
     # the user really wants" and "Help the user see the 'why'" did not say how, so the model either
