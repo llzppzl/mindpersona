@@ -50,6 +50,18 @@ def test_remove_deletes_only_that_one_and_the_persona_stops_loading_it(memory):
     assert "] first" in prompt and "] third" in prompt and "] second" not in prompt
 
 
+def test_remove_tells_the_model_to_stop_following_it_now(memory):
+    # The persona text loaded earlier in the conversation still lists the removed adjustment, and
+    # the reply only said it was removed, so the model kept following it for the rest of the session
+    append_to_customized("intj", "Use tables for everything")
+    persona = asyncio.run(mcp_server.persona_text("intj"))
+    assert "Use tables for everything" in persona
+    ok, text = remove_adjustment("intj", 1)
+    assert ok
+    assert text.endswith(mcp_server.STOP_FOLLOWING)
+    assert "stop following it from now on" in text and "earlier in this conversation" in text
+
+
 def test_bad_numbers_change_nothing(memory):
     append_to_customized("intj", "only one")
     before = (memory / "customized-intj.md").read_text(encoding="utf-8")

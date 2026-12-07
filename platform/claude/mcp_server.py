@@ -585,7 +585,14 @@ def _remove_entry(mbti_type: str, number) -> tuple[bool, str]:
     except OSError as e:
         return False, f"Could not remove the adjustment, so nothing changed: {e}"
     _, remaining = list_adjustments(mbti_type)
-    return True, f"Removed: {removed}\n\n{remaining}"
+    return True, f"Removed: {removed}\n\n{remaining}\n\n{STOP_FOLLOWING}"
+
+
+# The persona text already in the conversation (from the prompt, load_persona or the --persona
+# instructions) still lists a removed adjustment. Before, the reply only said it was removed, so the
+# model kept following it until the next session, though the user had just asked to forget it
+STOP_FOLLOWING = ("The persona text loaded earlier in this conversation may still show the removed "
+                  "adjustment: stop following it from now on.")
 
 
 async def list_prompts() -> list[Prompt]:
