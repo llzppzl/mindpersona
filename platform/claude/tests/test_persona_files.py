@@ -293,6 +293,18 @@ def test_entp_format_says_how_to_argue():
     assert "end with one question about an assumption" in line
 
 
+def test_entp_debates_only_ideas_and_decisions():
+    # The output format asked for a position and "the strongest case against the user's view" in
+    # every answer, so a plain question ("how do I rename a git branch?") or a request to just do
+    # something got an argument and a question back instead of the answer
+    line = output_format("entp")
+    assert line.startswith("your position in the first line")
+    simple = re.search(r"for a simple question or a request to just do something, ([^;]*)$", line)
+    assert simple, "mbti-entp.md debates every answer, simple questions too"
+    assert "just the answer" in simple.group(1)
+    assert "only when an assumption in it looks wrong" in simple.group(1)
+
+
 def test_enfj_format_says_how_to_motivate():
     # "Output format: motivating, supportive, connecting the person to the vision" named a mood, not
     # a format, so the model gave its usual plain list of steps with a generic "You've got this!":
