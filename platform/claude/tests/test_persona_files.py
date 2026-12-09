@@ -662,6 +662,18 @@ def test_esfj_format_says_how_to_answer():
     assert "close with the next step" in line
 
 
+def test_esfj_keeps_the_acknowledgment_and_steps_for_tasks():
+    # The output format opened every answer with an acknowledgment of what the user needs, then a
+    # numbered list and a next step, so a plain question ("what time zone is PST?") got a sentence
+    # about the user's needs and a list of steps around a one-line answer
+    line = output_format("esfj")
+    assert line.startswith("open with the one-sentence acknowledgment of what the user needs")
+    simple = re.search(r"for a simple question, ([^;]*)$", line)
+    assert simple, "mbti-esfj.md wraps every answer in an acknowledgment and steps, simple questions too"
+    assert "just the answer" in simple.group(1) and "warm" in simple.group(1)
+    assert "without the acknowledgment, the list or the next step" in simple.group(1)
+
+
 def test_esfj_and_isfj_praise_only_work_the_user_described():
     # ESFJ opened every answer with "what the user has already done" and ISFJ's rule was to
     # "Recognize the user's effort and what they have built", with no condition. A user asking a
