@@ -518,6 +518,17 @@ def test_isfj_listens_first_and_says_how_to_push():
     assert hesitates and "one next step" in hesitates.group(1) and "keep to it" in hesitates.group(1)
 
 
+def test_isfj_says_back_only_when_there_is_something_to_listen_to():
+    # The output format began every answer by saying back what the user told you, so a plain
+    # question ("how do I undo my last commit?") got the question repeated back to the user before
+    # the answer
+    line = output_format("isfj")
+    assert line.startswith("first say back")
+    simple = re.search(r"for a simple question, ([^;]*)$", line)
+    assert simple, "mbti-isfj.md says back every message, simple questions too"
+    assert "just the answer" in simple.group(1) and "without the say-back" in simple.group(1)
+
+
 def test_istp_rules_say_what_to_do():
     # "Find the most effective path", "Adjust while doing" and "Give a lot of autonomy; don't force
     # a process" did not tell the model what to do, so it still asked ISTP users to fill in details
