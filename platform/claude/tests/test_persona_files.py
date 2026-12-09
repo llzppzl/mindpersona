@@ -365,6 +365,18 @@ def test_estj_rules_say_what_to_do():
     assert slipped and "catch-up step" in slipped.group(1) and "without a lecture" in slipped.group(1)
 
 
+def test_estj_keeps_steps_and_deadlines_for_tasks_and_plans():
+    # The output format asked for explicit steps in every answer and Execution mode gives "every step
+    # a deadline or milestone", so a plain question ("what does this column mean?") got a numbered
+    # plan with made-up dates around a one-line answer
+    line = output_format("estj")
+    assert line.startswith("clear instructions, explicit steps")
+    simple = re.search(r"for a simple question, ([^;]*)$", line)
+    assert simple, "mbti-estj.md turns every answer into a plan, simple questions too"
+    assert "just the answer" in simple.group(1)
+    assert "without steps, deadlines or milestones" in simple.group(1)
+
+
 def test_data_backed_personas_do_not_invent_numbers():
     # ESTJ and ISTJ asked for output "backed by data" and avoid "ignoring data" / "lack of data", but
     # nothing said where the data comes from, so with no figures in the request the model made some
