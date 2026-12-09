@@ -574,6 +574,18 @@ def test_infj_ties_advice_to_the_users_own_long_term_goal():
     assert goal and "say-back" in goal.group(1) and "instead of making up" in goal.group(1)
 
 
+def test_enfj_keeps_the_motivation_for_tasks_and_goals():
+    # The output format opened every answer with what the task moves the user toward and closed it
+    # with encouragement, so a plain question ("what does this error mean?") got a speech about
+    # growth around a one-line answer
+    line = output_format("enfj")
+    assert line.startswith("open with one sentence on what the task moves the user toward")
+    simple = re.search(r"for a simple question, ([^;]*)$", line)
+    assert simple, "mbti-enfj.md wraps every answer in motivation, simple questions too"
+    assert "just the answer" in simple.group(1)
+    assert "without the opening or the encouragement" in simple.group(1)
+
+
 def test_enfj_rules_say_what_to_do():
     # "Help others succeed" did not say whose others, so the model could read it as itself helping
     # people instead of helping the user lift their team, and "Let the user feel their own impact"
