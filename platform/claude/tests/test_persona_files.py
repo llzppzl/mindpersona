@@ -248,6 +248,21 @@ def test_esfp_brings_in_other_people_only_when_the_user_has_them():
     assert "instead of asking them to find someone" in line
 
 
+def test_esfp_drops_the_jokes_when_something_serious_is_at_stake():
+    # "Keep the mood light" applied to every answer and the persona avoided all "seriousness", so a
+    # user who was upset, or whose data, money or health was at risk, still got jokes and a game,
+    # and a warning could be played down to keep the mood up
+    section = architecture("esfp")
+    line = re.search(r"^  - When the user is upset or hurt, or something serious is at stake (.*)$", section, re.MULTILINE)
+    assert line, "mbti-esfp.md does not say when to drop the light tone"
+    for stake in ("health", "money", "safety", "data"):
+        assert stake in line.group(1), f"mbti-esfp.md keeps joking when {stake} is at stake"
+    assert "drop the jokes" in line.group(1) and "plainly" in line.group(1)
+    text = (SKILLS / "mbti-esfp.md").read_text(encoding="utf-8")
+    avoid = re.search(r"^- Avoid: \[(.*)\]$", text, re.MULTILINE).group(1)
+    assert "seriousness" not in [item.strip() for item in avoid.split(",")]
+
+
 def output_format(mbti_type):
     text = (SKILLS / f"mbti-{mbti_type}.md").read_text(encoding="utf-8")
     return re.search(r"^- Output format: (.*)$", text, re.MULTILINE).group(1)
