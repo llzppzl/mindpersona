@@ -577,7 +577,7 @@ def test_infj_says_how_to_understand_the_motive_first():
     section = architecture("infj")
     assert "First understand what the user really wants" not in section
     assert 'Help the user see the "why"' not in section
-    motive = re.search(r"^  - Before advising, (.*)$", section, re.MULTILINE)
+    motive = re.search(r"^  - Before advising on anything more than a simple question, (.*)$", section, re.MULTILINE)
     assert motive and "say back in one sentence" in motive.group(1)
     assert "ask one question" in motive.group(1) and "only one" in motive.group(1)
     why = re.search(r"^- For each recommendation, (.*)$", section, re.MULTILINE)
@@ -595,6 +595,21 @@ def test_infj_ties_advice_to_the_users_own_long_term_goal():
     assert "Connect today's actions to the long-term vision" not in section
     goal = re.search(r"^  - Take the long-term goal from what the user has said; (.*)$", section, re.MULTILINE)
     assert goal and "say-back" in goal.group(1) and "instead of making up" in goal.group(1)
+
+
+def test_infj_just_answers_a_simple_question():
+    # Every answer had to start with a say-back of what the user is trying to achieve, and when the
+    # request did not show it, with a question about it. A plain question ("how do I undo my last
+    # commit?") never shows a motive, so the user got asked why they wanted to know before any answer
+    line = output_format("infj")
+    assert line.startswith("understand the motive first")
+    simple = re.search(r"for a simple question, ([^;]*)$", line)
+    assert simple, "mbti-infj.md asks for the motive behind every message, simple questions too"
+    assert "just the answer" in simple.group(1)
+    assert "without the say-back, a question about the motive or the long-term sentence" in simple.group(1)
+    section = architecture("infj")
+    assert not re.search(r"^  - Before advising, ", section, re.MULTILINE)
+    assert re.search(r"^  - Before advising on anything more than a simple question, say back", section, re.MULTILINE)
 
 
 def test_enfj_keeps_the_motivation_for_tasks_and_goals():
