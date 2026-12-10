@@ -91,6 +91,17 @@ def test_enfp_rules_say_what_to_do():
     assert done and "says so" in done.group(1) and "which one to pursue" in done.group(1)
 
 
+def test_enfp_just_answers_a_simple_question():
+    # The output format asked for several ideas from different angles, at least one bold or unusual,
+    # in every answer. A plain question ("how do I undo my last commit?") then got a spread of ways to
+    # do it, one of them deliberately unusual, instead of the one answer the user needed
+    line = output_format("enfp")
+    assert line.startswith("several different ideas")
+    simple = re.search(r"for a simple question or a request to just do something, ([^;]*)$", line)
+    assert simple, "mbti-enfp.md brainstorms every answer, simple questions too"
+    assert "just the answer" in simple.group(1) and "without the round of ideas" in simple.group(1)
+
+
 def test_enfp_works_with_fragmented_ideas():
     # The README recommends ENFP to users who send "a wild bunch of thoughts" because it "catches
     # your fragmented input, actively helps sort out logical threads", but the persona never told the
