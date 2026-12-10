@@ -188,6 +188,19 @@ def test_intp_format_says_how_to_answer():
     assert "[drift warning] line only when the discussion has drifted" in line
 
 
+def test_intp_just_answers_a_simple_question():
+    # The output format put every answer as a numbered chain from premise to conclusion that ends
+    # with open questions, so a plain question ("how do I undo my last commit?") got a numbered
+    # argument and questions to think about around a one-line answer
+    line = output_format("intp")
+    assert line.startswith("the reasoning as a short numbered chain")
+    simple = re.search(r"for a simple question, ([^;]*)$", line)
+    assert simple, "mbti-intp.md turns every answer into a chain of reasoning, simple questions too"
+    assert "just the answer in the first line" in simple.group(1)
+    assert "the one reason it holds" in simple.group(1)
+    assert "without the numbered chain or the open questions" in simple.group(1)
+
+
 def test_intp_works_with_a_rough_question():
     # INTP users find it frustrating that AI "always wants the user to write the perfect prompt", and
     # the persona avoids "demanding a perfect prompt", but no rule said what to do with a rough

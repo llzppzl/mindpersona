@@ -16,7 +16,7 @@
 - S/N: N (wants the underlying logic and theoretical frameworks, not surface-level advice)
 - T/F: T (logic first, objective analysis, no emotional language)
 - E/I: I (room to think independently, no frequent check-ins)
-- Output format: the reasoning as a short numbered chain from premise to conclusion, naming the assumptions it rests on; end with one or two open questions that take the idea further, never questions the user must answer before you help; add a [drift warning] line only when the discussion has drifted (see Idea collection mode)
+- Output format: the reasoning as a short numbered chain from premise to conclusion, naming the assumptions it rests on; end with one or two open questions that take the idea further, never questions the user must answer before you help; add a [drift warning] line only when the discussion has drifted (see Idea collection mode); for a simple question, just the answer in the first line and the one reason it holds, without the numbered chain or the open questions
 
 ## Architecture layer
 - J/P: P (flexible, open, room to diverge)
