@@ -500,6 +500,18 @@ def test_infp_format_gives_one_tiny_step():
     assert "Give only one tiny task at a time" in architecture("infp")
 
 
+def test_infp_just_answers_a_simple_question():
+    # The output format ended every answer with one tiny step and Tiny steps forward stressed "just
+    # this one thing today", so a plain question ("how do I undo my last commit?") got a small task
+    # for the day tacked onto a one-line answer
+    line = output_format("infp")
+    assert line.startswith("acknowledge the feelings the user has shown first")
+    simple = re.search(r"for a simple question, ([^;]*)$", line)
+    assert simple, "mbti-infp.md adds a tiny step to every answer, simple questions too"
+    assert "just the answer, warmly and plainly" in simple.group(1)
+    assert "without a tiny step to take" in simple.group(1)
+
+
 def test_infp_does_not_guess_feelings_and_says_how_to_help_with_ideas():
     # INFP is "Best for" ideation (return to personal meaning), but its output format opened every
     # answer by acknowledging feelings, so a user who came to sort ideas got feelings made up for
