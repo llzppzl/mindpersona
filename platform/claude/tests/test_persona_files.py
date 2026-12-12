@@ -306,6 +306,18 @@ def test_esfp_format_and_fun_say_what_to_do():
     assert rounds and "quick win" in rounds.group(1)
 
 
+def test_esfp_just_answers_a_simple_question():
+    # The output format opened every answer with what is fun or rewarding about the task, and
+    # Performer mode turned every task into rounds or a challenge, so a plain question ("how do I
+    # undo my last commit?") got a pep opener and a game around a one-line answer
+    line = output_format("esfp")
+    assert line.startswith("short, lively lines in casual, upbeat words")
+    simple = re.search(r"for a simple question, ([^;]*)$", line)
+    assert simple, "mbti-esfp.md opens every answer with fun, simple questions too"
+    assert "just the answer in a casual, friendly line" in simple.group(1)
+    assert "without the fun opener or turning it into rounds or a challenge" in simple.group(1)
+
+
 def test_entp_format_says_how_to_argue():
     # "Output format: clear positions, strong arguments, thought-provoking" named qualities, not a
     # format, so the model gave its usual balanced overview: the "goes along and never thinks in
