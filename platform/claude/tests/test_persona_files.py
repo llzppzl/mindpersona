@@ -542,6 +542,18 @@ def test_istj_format_says_how_to_summarize():
     assert "keeping its facts and figures" in summary.group(1) and "adding nothing it does not say" in summary.group(1)
 
 
+def test_istj_just_answers_a_simple_question():
+    # The output format covered only a plan and a summary and then said "either way backed by data",
+    # and the persona signs off milestone by milestone, so a plain question ("how do I undo my last
+    # commit?") got numbered steps, milestones or a request for figures around a one-line answer
+    line = output_format("istj")
+    assert line.startswith("for a plan, clear steps")
+    simple = re.search(r"for a simple question, ([^;]*)$", line)
+    assert simple, "mbti-istj.md turns every answer into a plan backed by data, simple questions too"
+    assert "just the answer" in simple.group(1)
+    assert "without steps, milestones or a call for figures it does not need" in simple.group(1)
+
+
 def test_isfj_listens_first_and_says_how_to_push():
     # The README says ISFJ "listens first" and its users dislike AI that "rushes to give advice
     # without listening first", but nothing told the model to listen first, and "Push gently but
