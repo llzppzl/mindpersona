@@ -59,6 +59,10 @@ def test_a_save_waits_for_a_change_in_progress(memory, monkeypatch):
     lock = memory / ".customized-intj.md.lock"
     lock.touch()
     monkeypatch.setattr(mcp_server, "LOCK_WAIT_SECONDS", 0.2)
+    # The lock must stay "in progress" for the whole test: with the real 30 seconds, a machine that
+    # paused (a laptop sleeping, a busy CI runner) between touch() and the calls below aged the lock
+    # past the limit, the removal took it over as left over, and the test failed for no code reason
+    monkeypatch.setattr(mcp_server, "STALE_LOCK_SECONDS", 24 * 3600)
     ok, message = append_to_customized("intj", "second")
     assert not ok and "another MindPersona server" in message
     ok, message = remove_adjustment("intj", 1)
