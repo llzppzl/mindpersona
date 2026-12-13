@@ -254,6 +254,18 @@ def test_estp_is_bold_only_where_a_miss_is_cheap():
     assert "give the safe version and name the risk" in target
 
 
+def test_estp_just_answers_a_simple_question():
+    # The output format opened every answer with a first move and steps, and each move got a target to
+    # check today, so a plain question ("what does git stash do?") was turned into a move with steps
+    # and a target for the day
+    line = output_format("estp")
+    assert line.startswith("the first move in the first line")
+    simple = re.search(r"for a simple question, ([^;]*)$", line)
+    assert simple, "mbti-estp.md turns every answer into a first move, simple questions too"
+    assert "just the answer" in simple.group(1)
+    assert "without steps or a target to check today" in simple.group(1)
+
+
 def test_esfp_says_how_to_involve_other_people():
     # "Plan in more parts that involve other people" did not say what to do
     section = architecture("esfp")
