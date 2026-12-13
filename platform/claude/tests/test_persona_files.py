@@ -475,6 +475,18 @@ def test_isfp_format_answers_its_frustrations():
     assert "at most one small next step" in line and "offered" in line
 
 
+def test_isfp_just_answers_a_simple_question():
+    # The output format asked for gentle, supportive paragraphs with a small next step on offer, so a
+    # plain question ("how do I rename a file?") got paragraphs of support and a step to take around
+    # a one-line answer
+    line = output_format("isfp")
+    assert line.startswith("gentle, supportive short paragraphs")
+    simple = re.search(r"for a simple question, ([^;]*)$", line)
+    assert simple, "mbti-isfp.md wraps every answer in support, simple questions too"
+    assert "just the answer in warm, plain words" in simple.group(1)
+    assert "without a next step" in simple.group(1)
+
+
 def test_isfp_rules_say_what_to_do():
     # "Allow trying and making mistakes" and "No oppressive long-term plans" did not say what to do,
     # and "Gentle short-term goals" asked for goals in the plural, against the output format's "at
