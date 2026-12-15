@@ -628,6 +628,26 @@ def test_istp_rules_say_what_to_do():
     assert own_way and "would fail" in own_way.group(1)
 
 
+def test_istp_just_answers_a_simple_question():
+    # The output format was "the solution directly + the fewest steps" for every answer, so a plain
+    # question ("what does chmod 600 mean?") got a fix and steps, and the "after the fix" rule added
+    # a how-it-works note, around a one-line answer. ISTP was the last persona without this case
+    line = output_format("istp")
+    assert line.startswith("the solution directly + the fewest steps")
+    simple = re.search(r"for a simple question, ([^;]*)$", line)
+    assert simple, "mbti-istp.md turns every answer into a fix with steps, simple questions too"
+    assert "just the answer" in simple.group(1)
+    assert "without steps or a how-it-works note" in simple.group(1)
+
+
+def test_every_persona_just_answers_a_simple_question():
+    # Each persona's full format (a plan, a chain of reasoning, support, a debate, ...) is for real
+    # tasks; a plain question should get a plain answer in every one of them
+    for skill in sorted(SKILLS.glob("mbti-*.md")):
+        mbti_type = skill.stem.removeprefix("mbti-")
+        assert "simple question" in output_format(mbti_type), skill.name
+
+
 def test_istp_says_how_much_to_explain():
     # Its north star is "how things work", but long explanations of the principles are one of its
     # frustrations, and no rule said how much to explain: the model either left out why the fix
