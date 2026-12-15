@@ -430,11 +430,20 @@ def write_safely(path: Path, content: str) -> None:
     file silently stopped getting new adjustments.
 
     The file keeps its permissions. Before, the new file got the default ones, so a file the user
-    had made private (chmod 600) became readable by everyone again on the next save."""
+    had made private (chmod 600) became readable by everyone again on the next save.
+
+    The file keeps its line endings too: content comes with \\n (files are read with their line
+    endings turned into \\n), and is written with \\r\\n if the file had them. Before, it was written
+    with the platform's, so one save turned every \\r\\n of a file from Windows into \\n on macOS or
+    Linux (and every \\n into \\r\\n on Windows), and changed every line in a synced or versioned file.
+    A new file still gets the platform's."""
     path = path.resolve()
     temp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    newline = None
+    if path.exists():
+        newline = "\r\n" if b"\r\n" in path.read_bytes() else "\n"
     try:
-        with temp.open("w", encoding="utf-8") as f:
+        with temp.open("w", encoding="utf-8", newline=newline) as f:
             f.write(content)
         if path.exists():
             os.chmod(temp, stat.S_IMODE(path.stat().st_mode))
