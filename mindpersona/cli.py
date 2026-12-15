@@ -33,8 +33,13 @@ def main() -> None:
     if server.is_relative_to(PACKAGE_DIR) and not os.environ.get("MINDPERSONA_MEMORY_DIR"):
         os.environ["MINDPERSONA_MEMORY_DIR"] = str(DEFAULT_MEMORY_DIR)
     if os.environ.get("MINDPERSONA_MEMORY_DIR"):
-        # The value may come unexpanded from `claude mcp add -e` or .mcp.json, e.g. "~/notes"
-        Path(os.environ["MINDPERSONA_MEMORY_DIR"]).expanduser().mkdir(parents=True, exist_ok=True)
+        # The value may come unexpanded from `claude mcp add -e` or .mcp.json, e.g. "~/notes".
+        # A folder that cannot be created (a drive that is not mounted, a read-only place) must not
+        # stop the server: the personas only need to be read, and a save there reports the error
+        try:
+            Path(os.environ["MINDPERSONA_MEMORY_DIR"]).expanduser().mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
     # Same as `python mcp_server.py ...`: the server's folder is importable and argv[0] is the script
     sys.path.insert(0, str(server.parent))
     sys.argv[0] = str(server)

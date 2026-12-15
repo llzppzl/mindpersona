@@ -76,6 +76,20 @@ def test_memory_dir_setting_with_a_tilde_is_in_the_home_folder(tmp_path):
     assert not (tmp_path / "~").exists()
 
 
+def test_server_starts_when_the_memory_folder_cannot_be_created(tmp_path):
+    # A MINDPERSONA_MEMORY_DIR that cannot be created (a drive that is not mounted, a read-only place,
+    # a path under a file) made the command stop with a traceback before the server started, so no
+    # persona could be loaded at all, and even --version failed. The personas only need to be read;
+    # a save into that folder reports its own error
+    site, _ = make_install(tmp_path)
+    blocker = tmp_path / "not-a-folder"
+    blocker.write_text("")
+    seen, _ = run_cli(site, tmp_path, "--persona", "intj", memory_dir=blocker / "memory")
+
+    assert seen["memory_dir"] == str(blocker / "memory")
+    assert seen["argv"][1:] == ["--persona", "intj"]
+
+
 def test_source_checkout_keeps_using_the_repo_memory_folder(tmp_path):
     checkout = tmp_path / "checkout"
     (checkout / "mindpersona").mkdir(parents=True)
