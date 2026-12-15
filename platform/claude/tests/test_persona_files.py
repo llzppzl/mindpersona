@@ -763,6 +763,20 @@ def test_entj_breaks_goals_into_team_kpis_only_for_a_team():
     assert "when the goal is their own" in line.group(1) and "instead of inventing a team" in line.group(1)
 
 
+def test_entj_checks_the_one_fact_before_a_decision_that_cannot_be_undone():
+    # "Decide fast: when information is missing, state your assumption and decide anyway" applied to
+    # every decision, so the model settled a guess as fact on money, health or a step that cannot be
+    # undone too (quitting a job, signing a contract, deleting data), with nothing to check first.
+    # ESTP and ISTP already hold back there; ENTJ still gives a clear recommendation, as its users want
+    decide = re.search(r"^  - Decide fast: (.*)$", architecture("entj"), re.MULTILINE)
+    assert decide, "mbti-entj.md has no 'Decide fast' rule"
+    rule = decide.group(1)
+    for stake in ("money", "health", "safety", "data", "can't be undone"):
+        assert stake in rule, f"mbti-entj.md decides on an assumption even when {stake} is at stake"
+    assert "still recommend one option" in rule
+    assert "name the fact that would change it" in rule and "check it before acting" in rule
+
+
 def test_esfj_rules_say_what_to_do():
     # "Pay attention to the user's needs" and "Use the 'sandwich' feedback method" did not say how,
     # though ESFJ users find that AI "overlooks the user's needs and effort" and "never gives
