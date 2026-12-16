@@ -54,6 +54,20 @@ def read(temp_memory_dir, mbti="intj"):
     return (temp_memory_dir / f"customized-{mbti}.md").read_text(encoding="utf-8")
 
 
+@pytest.mark.parametrize("empty", ["", "\n", "  \n\n", "﻿"])
+def test_an_empty_file_is_started_from_the_template(temp_memory_dir, empty):
+    """A file emptied by hand to clear the adjustments, or made with touch, gets the same start as a
+    new one. Before, it got only the heading and the entry under two blank lines: no title, and no
+    notes on what the file is and how its lines are written"""
+    (temp_memory_dir / "customized-intj.md").write_text(empty, encoding="utf-8")
+    assert append_to_customized("intj", "Lead with the verdict") == (True, "Feedback saved")
+    content = read(temp_memory_dir)
+    assert content.startswith("# INTJ - your personal version\n")
+    assert content.count(PERSONAL_ADJUSTMENTS_HEADER) == 1
+    assert "] Lead with the verdict\n" in content
+    assert content.index("Lead with the verdict") < content.rindex("<!--")
+
+
 def test_entries_stay_in_order(temp_memory_dir):
     """New entries go after the last one, not into the middle"""
     for summary in ["first", "second", "third"]:

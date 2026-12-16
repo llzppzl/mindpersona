@@ -511,11 +511,14 @@ def append_to_customized(mbti_type: str, feedback_summary: str) -> tuple[bool, s
     try:
         MEMORY_DIR.mkdir(parents=True, exist_ok=True)
         with locked(customized_file):
-            if not customized_file.exists():
-                # No file yet: create it with the first entry
+            existing = read_customized(customized_file) if customized_file.exists() else ""
+            if not existing.strip():
+                # No file yet, or an empty one (emptied by hand to clear the adjustments, or made with
+                # touch): start it from the template. Before, an empty file got only the heading and
+                # the entry under two blank lines, without the title and the notes the template has
                 content = get_customized_template(mbti_lower, summary)
             else:
-                content = _add_entry(read_customized(customized_file), new_entry)
+                content = _add_entry(existing, new_entry)
                 if content is None:
                     return True, "This adjustment was already saved, so it was not added again"
             write_safely(customized_file, content)
