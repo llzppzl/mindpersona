@@ -35,6 +35,21 @@ def test_security_page_says_where_every_install_saves_adjustments():
     assert "File: {path}" in Path(call_tool.__code__.co_filename).read_text(encoding="utf-8")
 
 
+def test_overviews_say_where_the_installed_command_saves_adjustments():
+    # The readme's Solution table and the direct API guide said adjustments are saved in
+    # memory/customized-<type>.md. The recommended setup (the installed mindpersona command) saves
+    # them in ~/.mindpersona/memory, so those readers looked for them in a folder that has none
+    readme = (REPO / "readme.md").read_text(encoding="utf-8")
+    solution = readme.split("## Solution", 1)[1].split("### Interaction Layer", 1)[0]
+    api = (REPO / "platform" / "api" / "README.md").read_text(encoding="utf-8")
+    for text in (solution, api):
+        assert "`~/.mindpersona/memory`" in text
+        assert "`memory/` in a clone" in text
+        assert "`memory/customized-<type>.md`" not in text
+    cli = (REPO / "mindpersona" / "cli.py").read_text(encoding="utf-8")
+    assert 'DEFAULT_MEMORY_DIR = Path.home() / ".mindpersona" / "memory"' in cli
+
+
 def test_contributing_lists_the_sections_every_skill_has():
     # It listed "suitable tasks, interaction layer, ..." while the files use other headings
     contributing = (REPO / "CONTRIBUTING.md").read_text(encoding="utf-8")
@@ -143,8 +158,8 @@ def test_readme_solution_names_only_what_mindpersona_does():
     assert len(table) == 4
     for line in table:
         assert "Multi-Agent" not in line and "RAG" not in line, line
-    assert "memory/customized-<type>.md" in solution
-    code = "\n".join(p.read_text(encoding="utf-8") for p in [REPO / "platform" / "claude" / "mcp_server.py",
+    assert "`customized-<type>.md`" in solution
+    code ="\n".join(p.read_text(encoding="utf-8") for p in [REPO / "platform" / "claude" / "mcp_server.py",
                                                             REPO / "mindpersona" / "cli.py"])
     for word in ("embedding", "vector", "retriev"):
         assert word not in code.lower()

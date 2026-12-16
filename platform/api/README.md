@@ -39,7 +39,7 @@ system_prompt = persona_prompt("mbti-intj")
 
 ## Personal adjustments
 
-The Claude Code MCP server saves a user's feedback to `memory/customized-<type>.md` and loads it with the persona. With the direct API, keep your own list of adjustments and append it to the system prompt, for example:
+The Claude Code MCP server saves a user's feedback to `customized-<type>.md` (in `~/.mindpersona/memory` with the installed `mindpersona` command, in `memory/` in a clone) and loads it with the persona. With the direct API, keep your own list of adjustments and append it to the system prompt, for example:
 
 ```python
 adjustments = ["Lead with the conclusion.", "Use tables for comparisons."]

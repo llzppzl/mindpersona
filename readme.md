@@ -35,7 +35,7 @@ Generic Agents are like "diplomats with no personality" — they don't make mist
 |-------|-------------------------|------------------------|
 | Interaction | Rules in the persona prompt for format and tone | S/N (format), T/F (tone) |
 | Architecture | Rules in the persona prompt for the way of working, such as tiny steps or a red-team check | J/P (execution push) |
-| Memory | Your saved adjustments in `memory/customized-<type>.md`, added to the persona prompt every time it loads | Universal for all personalities |
+| Memory | Your saved adjustments in `customized-<type>.md` (in `~/.mindpersona/memory` with the installed `mindpersona` command, in `memory/` in a clone), added to the persona prompt every time it loads | Universal for all personalities |
 
 Everything is prompt text: there is no retrieval (RAG) and no second agent. The MCP server for Claude Code only reads the persona files and saves your adjustments.
 
@@ -60,7 +60,7 @@ Everything is prompt text: there is no retrieval (RAG) and no second agent. The 
 Accumulate "minefields" and "north star metrics" to eliminate repeated tuning costs.
 
 **Universal Memory (skills/mbti-*.md)**: Based on MBTI theory's typical preferences
-**Personal Evolution (memory/customized-*.md)**: User feedback accumulation, personalized adjustments
+**Personal Evolution (customized-*.md in your memory folder)**: User feedback accumulation, personalized adjustments
 
 ---
 
@@ -95,7 +95,7 @@ The other five personas are good at things outside these task types:
 ```
 Diagnose MBTI → Configure interaction format & tone (S/N + T/F)
              → Build a workflow that goes with your nature or makes up for its blind spots (J/P)
-             → Solidify into long-term memory (memory/customized-{mbti}.md)
+             → Solidify into long-term memory (customized-{mbti}.md)
 ```
 
 > Don't try to make AI adapt to everyone. Use this framework to make AI obey only you.
