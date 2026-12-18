@@ -118,6 +118,30 @@ def test_a_date_in_front_of_the_summary_is_dropped(temp_memory_dir):
     assert not success and "empty" in msg
 
 
+def test_quotes_around_the_summary_are_dropped(temp_memory_dir):
+    """A model sometimes sends the summary in quotes. Before, it was saved with them, and a later
+    "Use tables" was saved again next to it"""
+    for summary in ('"Use tables"', "'Use tables'", "\u201cUse tables\u201d", "\u2018 Use tables \u2019", "Use tables"):
+        success, msg = append_to_customized("intj", summary)
+        assert success, msg
+    content = read(temp_memory_dir)
+    assert content.count("Use tables") == 1
+    assert "] Use tables\n" in content
+
+    # Quotes inside the summary are kept, and so is a quoted word that does not wrap all of it
+    for summary in ('"Yes" means go, "no" means stop', '"TL;DR" first', "Say \"done\""):
+        assert append_to_customized("intj", summary) == (True, "Feedback saved")
+        assert f"] {summary}\n" in read(temp_memory_dir)
+
+
+def test_a_quoted_line_saved_before_counts_as_the_same_adjustment(temp_memory_dir):
+    """Files saved before quotes were dropped can hold '- [...] "Use tables"'"""
+    (temp_memory_dir / "customized-intj.md").write_text(
+        f'{PERSONAL_ADJUSTMENTS_HEADER}\n\n- [2026-01-01 10:00] "Use tables"\n', encoding="utf-8")
+    success, msg = append_to_customized("intj", "Use tables")
+    assert success and "already saved" in msg
+
+
 def test_first_save_keeps_braces_in_the_summary(temp_memory_dir):
     """The template's placeholders must not be filled in inside the user's summary"""
     for summary in ["Write {HDR} as a literal placeholder", "Show {name} and {{x}} in examples"]:

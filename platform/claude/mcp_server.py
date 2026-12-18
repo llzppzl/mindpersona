@@ -222,7 +222,7 @@ def entry_key(text: str) -> str:
     the bullet and time, spaces or case, or a final period. Before, only the exact text counted, so
     "lead with the conclusion" was saved again next to "- [...] Lead with the conclusion." and so
     was any summary already written by hand as a "* ..." line."""
-    text = " ".join(ENTRY_PREFIX.sub("", text.strip()).split())
+    text = unquote(" ".join(ENTRY_PREFIX.sub("", text.strip()).split()))
     return text.casefold().rstrip(".!。！ ")
 
 
@@ -247,11 +247,28 @@ def clean_summary(feedback_summary: str) -> str:
     is dropped too, since the save adds its own. Before, the line got two dates, and a later "Use
     tables" was not seen as the same adjustment, so it was saved a second time."""
     summary = re.sub(r"^(?:[-*+]|\d+[.)])(?:\s+|$)", "", " ".join((feedback_summary or "").split()))
-    return SUMMARY_DATE.sub("", summary)
+    return unquote(SUMMARY_DATE.sub("", summary))
 
 
 # A date, maybe with a time, in square or round brackets at the start of a summary
 SUMMARY_DATE = re.compile(r"^(?:\[\s*\d{4}[-/.]\d{1,2}[-/.]\d{1,2}[^\]]*\]|\(\s*\d{4}[-/.]\d{1,2}[-/.]\d{1,2}[^)]*\))\s*")
+# Quote marks a model may wrap a whole summary in: (opening, closing)
+WRAPPING_QUOTES = (('"', '"'), ("'", "'"), ("\u201c", "\u201d"), ("\u2018", "\u2019"))
+
+
+def unquote(text: str) -> str:
+    """text without quote marks around all of it: '"Use tables"' -> 'Use tables'.
+
+    A model sometimes sends the summary in quotes, as if quoting the user. Before, it was saved
+    with them, so a later "Use tables" was not seen as the same adjustment and was saved again.
+    Quotes inside the text ('"Yes" means go, "no" means stop') are kept: the text is only unquoted
+    when no other quote mark of that kind is in it."""
+    for opening, closing in WRAPPING_QUOTES:
+        inner = text[1:-1]
+        if len(text) > 2 and text[0] == opening and text[-1] == closing \
+                and opening not in inner and closing not in inner:
+            return inner.strip()
+    return text
 
 
 # A heading that ends the adjustments section: "# ..." or "## ...". A "### ..." heading that the
