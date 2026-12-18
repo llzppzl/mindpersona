@@ -70,6 +70,20 @@ def test_a_grouped_adjustment_can_be_removed(memory):
     assert "### Formatting\n- Use tables for comparisons\n" in saved(memory)
 
 
+def test_group_headings_left_after_removing_every_entry_are_not_loaded(memory):
+    # Removing the last entry of a group leaves its heading. Before, that heading alone was loaded
+    # as the user's adjustments, with the note to follow them over the persona, while
+    # list_adjustments said there were none
+    for _ in range(3):
+        assert remove_adjustment("intj", 1)[0]
+    assert "### Formatting" in saved(memory)
+    assert list_adjustments("intj")[1] == "No saved adjustments for INTJ."
+    text = persona()
+    assert mcp_server.PERSONAL_ADJUSTMENTS_HEADER not in text
+    assert "### Formatting" not in text
+    assert mcp_server.ADJUSTMENTS_FIRST.strip() not in text
+
+
 def test_a_new_adjustment_goes_before_the_groups(memory):
     assert append_to_customized("intj", "Be brief")[0]
     text = saved(memory)

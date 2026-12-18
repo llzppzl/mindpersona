@@ -140,8 +140,15 @@ def extract_adjustments(customized: str) -> str:
     Before, it stopped at that closing comment. A line added below it by hand was listed by
     list_adjustments but never loaded, and so was every entry saved after it, because new entries
     go after the last one. Then every "<!--" ... "-->" was removed, so an entry containing "<!--"
-    lost its end and hid every entry after it up to the closing comment."""
+    lost its end and hid every entry after it up to the closing comment.
+
+    A section with no entries, only the "### ..." headings that group them, is empty too. Before,
+    removing the last entry of a group left its heading, and that heading was still loaded as the
+    user's adjustments, with the note to follow them over the persona, though list_adjustments said
+    there were none."""
     lines = customized.splitlines()
+    if not _section_entries(lines)[1]:
+        return ""
     section = "\n\n".join(COMMENT_BLOCK.sub("", "\n".join(lines[header + 1:end]))
                           for header, end in _sections(lines))
     # The removed comments leave blank lines behind: keep at most one between two lines
