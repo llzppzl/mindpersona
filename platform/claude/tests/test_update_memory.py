@@ -207,6 +207,19 @@ def test_bracketed_words_in_front_of_an_entry_are_not_taken_for_a_time(temp_memo
         assert "already saved" in append_to_customized("intj", summary)[1], summary
 
 
+def test_an_adjustment_written_as_a_ticked_checkbox_is_not_saved_twice(temp_memory_dir):
+    """An empty checkbox "- [ ]" was skipped when comparing, but a ticked one was not, so "Use
+    tables" was saved again next to a hand-written "- [x] Use tables\""""
+    (temp_memory_dir / "customized-intj.md").write_text(
+        f"{PERSONAL_ADJUSTMENTS_HEADER}\n\n- [x] Use tables\n- [X] No emojis\n", encoding="utf-8")
+    before = read(temp_memory_dir)
+    for summary in ("Use tables", "No emojis"):
+        assert "already saved" in append_to_customized("intj", summary)[1], summary
+    assert read(temp_memory_dir) == before
+    # Other words in brackets are still part of the adjustment
+    assert append_to_customized("intj", "[xx] Use tables")[1] == "Feedback saved"
+
+
 def test_memory_dir_is_created(temp_memory_dir):
     import mcp_server
     mcp_server.MEMORY_DIR = temp_memory_dir / "not-yet"
