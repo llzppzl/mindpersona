@@ -240,8 +240,17 @@ def clean_summary(feedback_summary: str) -> str:
     line still said "- Use tables" after its own bullet and time were taken off.
 
     A summary that is only a marker ("- ", "1.") comes out empty, so it is refused. Before, the
-    marker was kept and saved as an adjustment "-", reported as saved."""
-    return re.sub(r"^(?:[-*+]|\d+[.)])(?:\s+|$)", "", " ".join((feedback_summary or "").split()))
+    marker was kept and saved as an adjustment "-", reported as saved.
+
+    A date in brackets in front ("[2026-01-01 10:00] Use tables", as a model copies the saved lines)
+    is dropped too, since the save adds its own. Before, the line got two dates, and a later "Use
+    tables" was not seen as the same adjustment, so it was saved a second time."""
+    summary = re.sub(r"^(?:[-*+]|\d+[.)])(?:\s+|$)", "", " ".join((feedback_summary or "").split()))
+    return SUMMARY_DATE.sub("", summary)
+
+
+# A date, maybe with a time, in square or round brackets at the start of a summary
+SUMMARY_DATE = re.compile(r"^(?:\[\s*\d{4}[-/.]\d{1,2}[-/.]\d{1,2}[^\]]*\]|\(\s*\d{4}[-/.]\d{1,2}[-/.]\d{1,2}[^)]*\))\s*")
 
 
 # A heading that ends the adjustments section: "# ..." or "## ...". A "### ..." heading that the

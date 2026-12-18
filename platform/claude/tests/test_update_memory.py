@@ -100,6 +100,24 @@ def test_a_list_marker_in_front_of_the_summary_is_dropped(temp_memory_dir):
     assert "] -v flags are fine in examples\n" in read(temp_memory_dir)
 
 
+def test_a_date_in_front_of_the_summary_is_dropped(temp_memory_dir):
+    """A model that copies the saved lines sends "[2026-01-01 10:00] Use tables". Before, it was
+    saved with a second date in front, and a later "Use tables" was saved again next to it"""
+    for summary in ("[2026-01-01 10:00] Use tables", "- [2026-01-01] Use tables", "(2026/01/01) Use tables",
+                    "Use tables"):
+        success, msg = append_to_customized("intj", summary)
+        assert success, msg
+    content = read(temp_memory_dir)
+    assert content.count("Use tables") == 1
+    assert "2026-01-01" not in content and "2026/01/01" not in content
+
+    # Brackets that hold no date stay part of the summary, and a date alone is nothing to save
+    assert append_to_customized("intj", "[3 bullets max] for summaries")[1] == "Feedback saved"
+    assert "] [3 bullets max] for summaries\n" in read(temp_memory_dir)
+    success, msg = append_to_customized("intj", "[2026-01-01 10:00]")
+    assert not success and "empty" in msg
+
+
 def test_first_save_keeps_braces_in_the_summary(temp_memory_dir):
     """The template's placeholders must not be filled in inside the user's summary"""
     for summary in ["Write {HDR} as a literal placeholder", "Show {name} and {{x}} in examples"]:
