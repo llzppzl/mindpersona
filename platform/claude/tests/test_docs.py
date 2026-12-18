@@ -213,6 +213,26 @@ def test_claude_md_numbers_adjustments_with_code_blocks_like_the_server():
     assert "a `#` line inside a code block is not a heading" in claude_md
 
 
+def test_claude_md_saves_a_new_adjustment_where_the_server_does(tmp_path, monkeypatch):
+    # In-repo mode saves by CLAUDE.md's rules. It said to add the line "after the last entry", so
+    # with entries grouped under "### Code reviews" a general adjustment went into that group and
+    # read as applying only to code reviews. The server puts it before the first group
+    import mcp_server
+    monkeypatch.setattr(mcp_server, "MEMORY_DIR", tmp_path)
+    (tmp_path / "customized-intj.md").write_text(
+        f"{mcp_server.PERSONAL_ADJUSTMENTS_HEADER}\n\n- No emojis\n\n### Code reviews\n\n- Quote the line\n",
+        encoding="utf-8")
+    assert mcp_server.append_to_customized("intj", "Use tables")[0]
+    content = (tmp_path / "customized-intj.md").read_text(encoding="utf-8")
+    assert content.index("No emojis") < content.index("Use tables") < content.index("### Code reviews")
+
+    claude_md = (REPO / "CLAUDE.md").read_text(encoding="utf-8")
+    saving = " ".join(claude_md.split("\n## Saving feedback", 1)[1].split("\n## ", 1)[0].split())
+    assert "after the last entry under the personal adjustments heading" not in saving
+    assert "after the last entry that comes before any `###` heading the user added" in saving
+    assert "right below the heading if there is none" in saving
+
+
 def test_claude_setup_guide_names_every_tool_the_user_can_ask_for():
     guide = (REPO / "platform" / "claude" / "README.md").read_text(encoding="utf-8")
     for name in ("load_persona", "list_adjustments", "remove_adjustment"):
