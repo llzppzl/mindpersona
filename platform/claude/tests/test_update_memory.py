@@ -134,6 +134,26 @@ def test_quotes_around_the_summary_are_dropped(temp_memory_dir):
         assert f"] {summary}\n" in read(temp_memory_dir)
 
 
+def test_a_checkbox_in_front_of_the_summary_is_dropped(temp_memory_dir):
+    """A model that copies a hand-written checklist sends "[x] Use tables". Before, it was saved as
+    "- [time] [x] Use tables" next to the "- [x] Use tables" it repeats"""
+    (temp_memory_dir / "customized-intj.md").write_text(
+        f"{PERSONAL_ADJUSTMENTS_HEADER}\n\n- [x] Use tables\n", encoding="utf-8")
+    for summary in ("[x] Use tables", "- [X] Use tables", "[ ] Use tables", "[] use tables."):
+        success, msg = append_to_customized("intj", summary)
+        assert success and "already saved" in msg, summary
+
+    assert append_to_customized("intj", "[ ] Lead with the verdict") == (True, "Feedback saved")
+    content = read(temp_memory_dir)
+    assert "] Lead with the verdict\n" in content and "[ ] Lead" not in content
+
+    # A checkbox alone is nothing to save, and brackets that are not a checkbox stay
+    success, msg = append_to_customized("intj", "[x]")
+    assert not success and "empty" in msg
+    assert append_to_customized("intj", "[xx] marks a draft")[1] == "Feedback saved"
+    assert "] [xx] marks a draft\n" in read(temp_memory_dir)
+
+
 @pytest.mark.parametrize("summary", ['""', "''", '" "', "\u201c\u201d", "- \"\"", "[2026-01-01 10:00] ''"])
 def test_empty_quotes_are_not_saved(temp_memory_dir, summary):
     """Before, a summary of only quote marks was saved as the adjustment '""' and reported as saved"""

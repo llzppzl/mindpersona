@@ -245,11 +245,17 @@ def clean_summary(feedback_summary: str) -> str:
 
     A date in brackets in front ("[2026-01-01 10:00] Use tables", as a model copies the saved lines)
     is dropped too, since the save adds its own. Before, the line got two dates, and a later "Use
-    tables" was not seen as the same adjustment, so it was saved a second time."""
+    tables" was not seen as the same adjustment, so it was saved a second time.
+
+    So is a checkbox in front ("[x] Use tables", "[ ] Use tables"), as a model copies a list
+    written by hand with checkboxes. Before, it was saved as "- [time] [x] Use tables", next to the
+    hand-written "- [x] Use tables" it repeats, and a later "Use tables" was saved a third time."""
     summary = re.sub(r"^(?:[-*+]|\d+[.)])(?:\s+|$)", "", " ".join((feedback_summary or "").split()))
-    return unquote(SUMMARY_DATE.sub("", summary))
+    return unquote(SUMMARY_DATE.sub("", SUMMARY_CHECKBOX.sub("", summary)))
 
 
+# An empty or ticked checkbox at the start of a summary
+SUMMARY_CHECKBOX = re.compile(r"^\[[ xX]?\](?:\s+|$)")
 # A date, maybe with a time, in square or round brackets at the start of a summary
 SUMMARY_DATE = re.compile(r"^(?:\[\s*\d{4}[-/.]\d{1,2}[-/.]\d{1,2}[^\]]*\]|\(\s*\d{4}[-/.]\d{1,2}[-/.]\d{1,2}[^)]*\))\s*")
 # Quote marks a model may wrap a whole summary in: (opening, closing)
