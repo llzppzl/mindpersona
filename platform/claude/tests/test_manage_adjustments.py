@@ -125,6 +125,26 @@ def test_a_numbered_list_written_by_hand_is_listed_once_and_not_saved_again(memo
     assert "Lead with the conclusion" not in file.read_text(encoding="utf-8")
 
 
+def test_a_separator_line_is_not_an_adjustment(memory):
+    # Before, "---" was listed as adjustment "--" and shifted the numbers of the ones after it
+    file = memory / "customized-intj.md"
+    file.write_text("## Your personal adjustments\n\n- No emojis\n\n---\n\n- Lead with the conclusion\n"
+                    "* * *\n___\n", encoding="utf-8")
+    ok, text = list_adjustments("intj")
+    assert ok and text.splitlines()[1:] == ["1. No emojis", "2. Lead with the conclusion"]
+
+    ok, text = remove_adjustment("intj", 2)
+    assert ok and text.startswith("Removed: Lead with the conclusion\n")
+    assert "No emojis" in file.read_text(encoding="utf-8")
+
+    # A section with only separators left in it has no adjustments to load
+    file.write_text("## Your personal adjustments\n\n---\n", encoding="utf-8")
+    assert list_adjustments("intj") == (True, "No saved adjustments for INTJ.")
+    assert mcp_server.extract_adjustments(file.read_text(encoding="utf-8")) == ""
+    assert append_to_customized("intj", "Use tables")[0]
+    assert list_adjustments("intj")[1].splitlines()[1].endswith("] Use tables")
+
+
 def test_an_entry_written_over_several_lines_is_one_adjustment(memory):
     file = memory / "customized-intj.md"
     file.write_text("## Your personal adjustments\n\n- Keep answers short\n  unless I ask for detail\n"

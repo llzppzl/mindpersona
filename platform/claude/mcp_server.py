@@ -276,6 +276,10 @@ def unquote(text: str) -> str:
 SECTION_HEADING = re.compile(r"^#{1,2}(\s|$)")
 # Any Markdown heading, such as a "### Formatting" group. "#nofluff" is not one: it is a line of text
 GROUP_HEADING = re.compile(r"^\s*#+(\s|$)")
+# A separator line written by hand: "---", "***", "___" or "- - -". Before, it was listed as an
+# adjustment ("3. --"), so the numbers shown to the user counted a line that says nothing, and a
+# section with only a separator left in it was loaded as the user's adjustments
+THEMATIC_BREAK = re.compile(r"^\s*([-*_])(\s*\1){2,}\s*$")
 
 
 # The line that opens or closes a fenced code block: ``` or ~~~ (three or more), maybe indented
@@ -386,7 +390,7 @@ def _section_entries(lines: list[str]) -> tuple[Optional[int], list[list[int]]]:
                 current.append(header + 1 + n)
             elif not line.strip():
                 continue
-            elif GROUP_HEADING.match(line) and header + 1 + n not in fenced:
+            elif (GROUP_HEADING.match(line) or THEMATIC_BREAK.match(line)) and header + 1 + n not in fenced:
                 current = None
             elif current and _indent(line) > _indent(lines[current[0]]):
                 current.append(header + 1 + n)
