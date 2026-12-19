@@ -134,6 +134,14 @@ def test_quotes_around_the_summary_are_dropped(temp_memory_dir):
         assert f"] {summary}\n" in read(temp_memory_dir)
 
 
+@pytest.mark.parametrize("summary", ['""', "''", '" "', "\u201c\u201d", "- \"\"", "[2026-01-01 10:00] ''"])
+def test_empty_quotes_are_not_saved(temp_memory_dir, summary):
+    """Before, a summary of only quote marks was saved as the adjustment '""' and reported as saved"""
+    success, msg = append_to_customized("intj", summary)
+    assert not success and "empty" in msg
+    assert not (temp_memory_dir / "customized-intj.md").exists()
+
+
 def test_a_quoted_line_saved_before_counts_as_the_same_adjustment(temp_memory_dir):
     """Files saved before quotes were dropped can hold '- [...] "Use tables"'"""
     (temp_memory_dir / "customized-intj.md").write_text(

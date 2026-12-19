@@ -262,10 +262,13 @@ def unquote(text: str) -> str:
     A model sometimes sends the summary in quotes, as if quoting the user. Before, it was saved
     with them, so a later "Use tables" was not seen as the same adjustment and was saved again.
     Quotes inside the text ('"Yes" means go, "no" means stop') are kept: the text is only unquoted
-    when no other quote mark of that kind is in it."""
+    when no other quote mark of that kind is in it.
+
+    Quotes with nothing between them ('""', '" "') come out empty, so such a summary is refused.
+    Before, they were kept and saved as an adjustment '""', reported as saved."""
     for opening, closing in WRAPPING_QUOTES:
         inner = text[1:-1]
-        if len(text) > 2 and text[0] == opening and text[-1] == closing \
+        if len(text) >= 2 and text[0] == opening and text[-1] == closing \
                 and opening not in inner and closing not in inner:
             return inner.strip()
     return text
