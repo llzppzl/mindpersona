@@ -122,6 +122,26 @@ def test_text_after_a_comment_on_the_same_line_does_not_hide_later_adjustments(m
                                      "3. Be brief"]
 
 
+def test_a_section_turned_off_with_a_comment_is_not_loaded_listed_or_saved_into(memory):
+    # Before, the heading inside the comment was taken for the adjustments heading: "Old one" was
+    # loaded and listed, "-->" was listed as "->", and the next save went inside the comment
+    file = memory / "customized-intj.md"
+    file.write_text("# INTJ\n\n<!--\n## Your personal adjustments\n\n- [2026-01-01 10:00] Old one\n-->\n\n"
+                    "## Your personal adjustments\n\n- [2026-01-02 10:00] New one\n", encoding="utf-8")
+    assert mcp_server.extract_adjustments(file.read_text(encoding="utf-8")) == "- [2026-01-02 10:00] New one"
+    assert list_adjustments("intj")[1].splitlines()[1:] == ["1. [2026-01-02 10:00] New one"]
+
+    assert append_to_customized("intj", "Lead with the verdict")[0]
+    content = file.read_text(encoding="utf-8")
+    assert content.index("Lead with the verdict") > content.index("New one")
+    assert list_adjustments("intj")[1].splitlines()[2].endswith("] Lead with the verdict")
+
+    # A heading in a comment inside the section does not end it either
+    file.write_text("## Your personal adjustments\n\n- Use tables\n<!--\n## Notes\n-->\n- No emojis\n",
+                    encoding="utf-8")
+    assert list_adjustments("intj")[1].splitlines()[1:] == ["1. Use tables", "2. No emojis"]
+
+
 def test_a_numbered_list_written_by_hand_is_listed_once_and_not_saved_again(memory):
     file = memory / "customized-intj.md"
     file.write_text("## Your personal adjustments\n\n1. No emojis\n2) Lead with the conclusion\n"

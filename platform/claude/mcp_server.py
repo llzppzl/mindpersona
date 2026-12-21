@@ -323,13 +323,33 @@ def fenced_lines(lines: list[str]) -> set[int]:
     return fenced
 
 
+def commented_lines(lines: list[str]) -> set[int]:
+    """The indexes of the lines in HTML comments that take whole lines (see COMMENT_BLOCK).
+
+    A user can turn old adjustments off by putting <!-- and --> around them, heading included. Before,
+    a heading in such a comment was still taken for the adjustments heading: the commented-out
+    adjustments were loaded with the persona and listed, the closing "-->" was listed as an
+    adjustment, and the next save was written inside the comment."""
+    text = "".join(line if line.endswith("\n") else line + "\n" for line in lines)
+    commented: set[int] = set()
+    for match in COMMENT_BLOCK.finditer(text):
+        first = text.count("\n", 0, match.start())
+        commented.update(range(first, first + match.group(0).count("\n") + 1))
+    return commented
+
+
+def hidden_lines(lines: list[str]) -> set[int]:
+    """The lines whose "#" does not start a heading: in a code block or in a comment"""
+    return fenced_lines(lines) | commented_lines(lines)
+
+
 def _section_end(lines: list[str], header: int, fenced: Optional[set[int]] = None) -> int:
     """The index of the line after the adjustments section that starts at lines[header].
 
     Before, any line starting with "#" ended it, so adjustments grouped under a "### Formatting"
-    heading were never loaded or listed, though they were in the file. A line in a code block does
-    not end it either (see fenced_lines)."""
-    fenced = fenced_lines(lines) if fenced is None else fenced
+    heading were never loaded or listed, though they were in the file. A line in a code block or a
+    comment does not end it either (see hidden_lines)."""
+    fenced = hidden_lines(lines) if fenced is None else fenced
     return next((i for i in range(header + 1, len(lines))
                  if i not in fenced and SECTION_HEADING.match(lines[i])), len(lines))
 
@@ -360,9 +380,9 @@ def _sections(lines: list[str]) -> list[tuple[int, int]]:
     loaded or listed, and was saved again under the first.
 
     A "### Your personal adjustments" inside another adjustments section is only a group in it, so
-    its entries are not counted twice."""
+    its entries are not counted twice. A heading in a code block or a comment is not one."""
     sections: list[tuple[int, int]] = []
-    fenced = fenced_lines(lines)
+    fenced = hidden_lines(lines)
     for i, line in enumerate(lines):
         if i not in fenced and is_adjustments_header(line) and not (sections and i < sections[-1][1]):
             sections.append((i, _section_end(lines, i, fenced)))
@@ -453,7 +473,7 @@ def _add_entry(content: str, new_entry: str) -> Optional[str]:
 
     # New entries go in the ungrouped part of the first section, before the first "### ..." heading
     # the user added
-    fenced = fenced_lines(lines)
+    fenced = hidden_lines(lines)
     first_end = _section_end(lines, header, fenced)
     first_group = next((i for i in range(header + 1, first_end)
                         if i not in fenced and GROUP_HEADING.match(lines[i])), first_end)
