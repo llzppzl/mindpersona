@@ -148,6 +148,20 @@ def test_readme_says_to_paste_a_copy_that_tells_the_model_to_use_the_persona():
     assert "## Using this persona" not in skill
 
 
+def test_readme_links_each_platform_to_its_guide():
+    # The Direct API row linked to prompts.yaml, an index of file paths. The code that loads a
+    # persona and adds the "Using this persona" part is in platform/api/README.md, so a reader who
+    # followed the link loaded a bare skill, which only describes a user of the type
+    readme = (REPO / "readme.md").read_text(encoding="utf-8")
+    section = readme.split("### Other platforms", 1)[1].split("\n### ", 1)[0]
+    links = dict(re.findall(r"^\| ([^|]+?) \| \[[^\]]*\]\(\./([^)]+)\) \|$", section, re.MULTILINE))
+    assert links["Direct API"] == "platform/api/"
+    for target in links.values():
+        path = REPO / target
+        guide = path / "README.md" if path.is_dir() else path
+        assert guide.is_file() and guide.suffix == ".md", target
+
+
 def test_readme_solution_names_only_what_mindpersona_does():
     # The Solution table said the layers are built with "Workflow + Multi-Agent" and "Memory + RAG".
     # MindPersona has neither: each layer is text in the persona prompt, and the memory is a file

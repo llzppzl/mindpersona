@@ -148,7 +148,7 @@ Open [`platform/semantic-kernel/<type>/skprompt.txt`](./platform/semantic-kernel
 |----------|-------|
 | Semantic Kernel | [platform/semantic-kernel/](./platform/semantic-kernel/) |
 | Coze / Dify | [platform/saas/IMPORT_GUIDE.md](./platform/saas/IMPORT_GUIDE.md) |
-| Direct API | [platform/api/prompts.yaml](./platform/api/prompts.yaml) |
+| Direct API | [platform/api/](./platform/api/) |
 
 ### Not sure which type to pick?
 
