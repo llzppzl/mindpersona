@@ -127,9 +127,14 @@ CUSTOMIZED_TEMPLATE = """# {mbti_type} - your personal version
 <!-- Format: - [time] feedback -->
 """
 
-# An HTML comment that starts a line, such as the template's closing "<!-- Format ... -->", and may
-# go on over more lines. A "<!--" inside a saved entry is part of what the user asked for
-COMMENT_BLOCK = re.compile(r"^[ \t]*<!--.*?-->[ \t]*$", re.MULTILINE | re.DOTALL)
+# One HTML comment: it ends at the first "-->", which may be on a later line
+COMMENT = r"<!--(?:(?!-->).)*-->"
+# A line, or several, holding only HTML comments, such as the template's closing
+# "<!-- Format ... -->". A "<!--" inside a saved entry is part of what the user asked for.
+# Before, a comment ran to the first "-->" at the end of any line, so a line such as
+# "<!-- tmp --> Use tables" hid every adjustment after it, up to the template's closing comment:
+# they were neither loaded nor listed. Now that line is text, and the lines after it are kept
+COMMENT_BLOCK = re.compile(rf"^[ \t]*{COMMENT}(?:[ \t]*{COMMENT})*[ \t]*$", re.MULTILINE | re.DOTALL)
 
 
 def extract_adjustments(customized: str) -> str:

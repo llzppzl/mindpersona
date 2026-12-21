@@ -105,6 +105,23 @@ def test_lines_written_by_hand_are_listed_and_can_be_removed(memory):
     assert "<!-- my notes" in file.read_text(encoding="utf-8")
 
 
+def test_text_after_a_comment_on_the_same_line_does_not_hide_later_adjustments(memory):
+    # Before, the comment ran on to the template's closing "-->", so "No emojis" and every line in
+    # between were neither loaded nor listed, though they are in the file
+    file = memory / "customized-intj.md"
+    file.write_text("# INTJ\n\n## Your personal adjustments\n\n<!-- tmp --> Use tables\n"
+                    "- [2026-04-15 12:34] No emojis\n<!-- a --> <!-- b -->\n- Be brief\n\n"
+                    "<!-- Format: - [time] feedback -->\n", encoding="utf-8")
+    loaded = mcp_server.extract_adjustments(file.read_text(encoding="utf-8"))
+    assert "No emojis" in loaded and "Be brief" in loaded and "Use tables" in loaded
+    assert "<!-- a -->" not in loaded and "Format" not in loaded
+
+    ok, text = list_adjustments("intj")
+    assert ok
+    assert text.splitlines()[1:] == ["1. <!-- tmp --> Use tables", "2. [2026-04-15 12:34] No emojis",
+                                     "3. Be brief"]
+
+
 def test_a_numbered_list_written_by_hand_is_listed_once_and_not_saved_again(memory):
     file = memory / "customized-intj.md"
     file.write_text("## Your personal adjustments\n\n1. No emojis\n2) Lead with the conclusion\n"
