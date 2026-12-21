@@ -180,6 +180,21 @@ def test_bold_or_italics_around_the_summary_count_as_the_same_adjustment(temp_me
         assert f"] {summary}\n" in read(temp_memory_dir)
 
 
+@pytest.mark.parametrize("summary", ["\u200b", "\ufeff", "\u200b \u200d", "- \u2060", '"\u200b"'])
+def test_a_summary_with_nothing_visible_is_not_saved(temp_memory_dir, summary):
+    """Before, a summary of only zero-width characters was saved as an adjustment that shows as a
+    blank line, listed as "1. ", and reported as saved"""
+    success, msg = append_to_customized("intj", summary)
+    assert not success and "empty" in msg
+    assert not (temp_memory_dir / "customized-intj.md").exists()
+
+
+def test_a_summary_with_invisible_characters_and_text_is_saved(temp_memory_dir):
+    # Text with a zero-width joiner in it (as in some emoji) or in another script is still saved
+    for summary in ("Use tables\u200b", "Sign off with \U0001f469\u200d\U0001f4bb", "\u00c9vite le jargon"):
+        assert append_to_customized("intj", summary) == (True, "Feedback saved"), summary
+
+
 def test_a_quoted_line_saved_before_counts_as_the_same_adjustment(temp_memory_dir):
     """Files saved before quotes were dropped can hold '- [...] "Use tables"'"""
     (temp_memory_dir / "customized-intj.md").write_text(

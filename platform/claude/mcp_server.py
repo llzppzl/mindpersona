@@ -13,6 +13,7 @@ import re
 import stat
 import sys
 import time
+import unicodedata
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -280,7 +281,11 @@ def clean_summary(feedback_summary: str) -> str:
     written by hand with checkboxes. Before, it was saved as "- [time] [x] Use tables", next to the
     hand-written "- [x] Use tables" it repeats, and a later "Use tables" was saved a third time."""
     summary = re.sub(r"^(?:[-*+]|\d+[.)])(?:\s+|$)", "", " ".join((feedback_summary or "").split()))
-    return unquote(SUMMARY_DATE.sub("", SUMMARY_CHECKBOX.sub("", summary)))
+    summary = unquote(SUMMARY_DATE.sub("", SUMMARY_CHECKBOX.sub("", summary)))
+    # A summary with nothing visible in it, only characters such as a zero-width space (U+200B) or a
+    # byte order mark that str.split() keeps, is empty too. Before, it was saved as an adjustment that
+    # shows as a blank line, listed as "1. ", and reported as saved
+    return summary if any(unicodedata.category(c)[0] not in "CZ" for c in summary) else ""
 
 
 # An empty or ticked checkbox at the start of a summary
