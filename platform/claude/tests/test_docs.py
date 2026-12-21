@@ -213,6 +213,24 @@ def test_claude_md_numbers_adjustments_with_code_blocks_like_the_server():
     assert "a `#` line inside a code block is not a heading" in claude_md
 
 
+def test_claude_md_treats_comments_like_the_server(tmp_path, monkeypatch):
+    # The server ignores a heading inside a comment, and keeps text after a comment on the same line
+    # as an entry. CLAUDE.md only said to leave out comments, so in-repo mode would load a section
+    # the user had commented out and number the entries differently from the server
+    import mcp_server
+    monkeypatch.setattr(mcp_server, "MEMORY_DIR", tmp_path)
+    (tmp_path / "customized-intj.md").write_text(
+        f"<!--\n{mcp_server.PERSONAL_ADJUSTMENTS_HEADER}\n- Old one\n-->\n\n"
+        f"{mcp_server.PERSONAL_ADJUSTMENTS_HEADER}\n\n<!-- tmp --> Use tables\n- No emojis\n",
+        encoding="utf-8")
+    assert mcp_server.list_adjustments("intj")[1].splitlines()[1:] == ["1. <!-- tmp --> Use tables", "2. No emojis"]
+
+    claude_md = " ".join((REPO / "CLAUDE.md").read_text(encoding="utf-8").split())
+    assert "Neither is a `#` line inside a `<!-- ... -->` comment" in claude_md
+    assert "a heading the user commented out is not the personal adjustments heading" in claude_md
+    assert "Leave out lines that hold only `<!-- ... -->` comments (a line with text after a comment is an entry)" in claude_md
+
+
 def test_claude_md_saves_a_new_adjustment_where_the_server_does(tmp_path, monkeypatch):
     # In-repo mode saves by CLAUDE.md's rules. It said to add the line "after the last entry", so
     # with entries grouped under "### Code reviews" a general adjustment went into that group and
