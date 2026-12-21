@@ -227,8 +227,32 @@ def entry_key(text: str) -> str:
     the bullet and time, spaces or case, or a final period. Before, only the exact text counted, so
     "lead with the conclusion" was saved again next to "- [...] Lead with the conclusion." and so
     was any summary already written by hand as a "* ..." line."""
-    text = unquote(" ".join(ENTRY_PREFIX.sub("", text.strip()).split()))
-    return text.casefold().rstrip(".!。！ ")
+    text = " ".join(ENTRY_PREFIX.sub("", text.strip()).split())
+    while True:
+        unwrapped = unemphasize(unquote(text))
+        if unwrapped == text:
+            break
+        text = unwrapped
+    return text.casefold().rstrip(".!\u3002\uff01 ")
+
+
+# Markdown emphasis a model may put around a whole summary, longest first: bold, then italics
+EMPHASIS_MARKERS = ("**", "__", "*", "_")
+
+
+def unemphasize(text: str) -> str:
+    """text without Markdown bold or italics around all of it: '**Use tables**' -> 'Use tables'.
+
+    Used to spot the same adjustment saved twice. Before, a model that sent "**Use tables**" (as it
+    bolds what it stresses) saved it again next to "Use tables", and the reverse. Emphasis on only
+    part of the text ('**Bold** the verdict') is kept: the text is only unwrapped when no other
+    marker of that kind is in it."""
+    for marker in EMPHASIS_MARKERS:
+        inner = text[len(marker):-len(marker)]
+        if len(text) > 2 * len(marker) and text.startswith(marker) and text.endswith(marker) \
+                and marker not in inner and inner.strip():
+            return inner.strip()
+    return text
 
 
 def normalize_mbti_type(mbti_type: str) -> Optional[str]:

@@ -162,6 +162,24 @@ def test_empty_quotes_are_not_saved(temp_memory_dir, summary):
     assert not (temp_memory_dir / "customized-intj.md").exists()
 
 
+def test_bold_or_italics_around_the_summary_count_as_the_same_adjustment(temp_memory_dir):
+    """A model may bold what it stresses. Before, "**Use tables**" was saved again next to
+    "Use tables", and a later "Use tables" again next to a saved "**No emojis**" """
+    assert append_to_customized("intj", "Use tables") == (True, "Feedback saved")
+    for summary in ("**Use tables**", "__use tables.__", "*Use tables*", "_Use tables_", '"**Use tables**"'):
+        success, msg = append_to_customized("intj", summary)
+        assert success and "already saved" in msg, summary
+    (temp_memory_dir / "customized-intj.md").write_text(
+        f"{PERSONAL_ADJUSTMENTS_HEADER}\n\n- [2026-01-01 10:00] **No emojis**\n", encoding="utf-8")
+    success, msg = append_to_customized("intj", "No emojis")
+    assert success and "already saved" in msg
+
+    # Emphasis on part of the summary is part of what it says
+    for summary in ("**Bold** the verdict", "*Not* in code reviews, **only** in chat"):
+        assert append_to_customized("intj", summary) == (True, "Feedback saved")
+        assert f"] {summary}\n" in read(temp_memory_dir)
+
+
 def test_a_quoted_line_saved_before_counts_as_the_same_adjustment(temp_memory_dir):
     """Files saved before quotes were dropped can hold '- [...] "Use tables"'"""
     (temp_memory_dir / "customized-intj.md").write_text(
