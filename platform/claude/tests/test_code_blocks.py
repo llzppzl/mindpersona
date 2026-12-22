@@ -88,3 +88,36 @@ def test_a_heading_inside_a_code_block_is_not_the_adjustments_heading(memory):
     assert saved(memory).startswith("# Notes\n\n~~~\n## Your personal adjustments\n- not saved\n~~~\n\n"
                                     "## Your personal adjustments\n\n- [")
     assert list_adjustments("intj")[1].splitlines()[1].endswith("Be brief")
+
+
+def test_a_save_closes_a_code_block_left_open_before_adding_the_heading(memory):
+    # The heading and the entry went inside the open block: reported as saved, but not loaded or
+    # listed, and every later save added another heading inside the same block
+    (memory / "customized-intj.md").write_text("# Notes\n\n````\nsome code\n", encoding="utf-8")
+    assert append_to_customized("intj", "Be brief") == (True, "Feedback saved")
+    assert saved(memory).startswith("# Notes\n\n````\nsome code\n````\n\n## Your personal adjustments\n\n- [")
+    assert list_adjustments("intj")[1].splitlines()[1].endswith("Be brief")
+    assert "Be brief" in persona()
+    assert append_to_customized("intj", "be brief")[1].startswith("This adjustment was already saved")
+    assert saved(memory).count("## Your personal adjustments") == 1
+
+
+def test_a_save_closes_a_code_block_left_open_in_the_last_entry(memory):
+    # The new entry went inside the block and was listed as part of the entry above it
+    (memory / "customized-intj.md").write_text(
+        "## Your personal adjustments\n\n- Write examples like this:\n~~~\nexample\n", encoding="utf-8")
+    assert append_to_customized("intj", "No emojis") == (True, "Feedback saved")
+    assert saved(memory).startswith("## Your personal adjustments\n\n- Write examples like this:\n~~~\nexample\n~~~\n- [")
+    listed = list_adjustments("intj")[1].splitlines()
+    assert len(listed) == 3
+    assert listed[1] == "1. Write examples like this: ~~~ example ~~~"
+    assert listed[2].startswith("2. [") and listed[2].endswith("No emojis")
+
+
+def test_a_code_block_that_opens_after_the_new_entry_is_left_alone(memory):
+    (memory / "customized-intj.md").write_text(
+        "## Your personal adjustments\n\n- No emojis\n\n### Code\n\n- Like this:\n```\nx\n", encoding="utf-8")
+    assert append_to_customized("intj", "Be brief")[0]
+    text = saved(memory)
+    assert text.count("```") == 1
+    assert text.index("- No emojis") < text.index("Be brief") < text.index("### Code")

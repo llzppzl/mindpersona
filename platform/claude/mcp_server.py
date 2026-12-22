@@ -338,20 +338,40 @@ def fenced_lines(lines: list[str]) -> set[int]:
     A hand-written adjustment can show an example in a code block, and a "# comment" line in it is
     not a heading. Before, it ended the adjustments section, so every adjustment after the block
     was neither loaded nor listed, and the fence line "```" was listed as an adjustment."""
+    return _fences(lines)[0]
+
+
+def unclosed_fence(lines: list[str]) -> Optional[tuple[str, int]]:
+    """(the opening fence, such as "```" or "~~~~", and the index of its line) of a code block that is
+    still open at the end of the file, or None if every code block is closed."""
+    return _fences(lines)[1]
+
+
+def _fences(lines: list[str]) -> tuple[set[int], Optional[tuple[str, int]]]:
+    """(the indexes of the lines in fenced code blocks, the block left open as unclosed_fence gives it)"""
     fenced: set[int] = set()
     opening = None
+    start = 0
     for i, line in enumerate(lines):
         match = FENCE.match(line)
         if opening is None:
             if match:
-                opening = match.group(1)
+                opening, start = match.group(1), i
                 fenced.add(i)
         else:
             fenced.add(i)
             if match and match.group(1)[0] == opening[0] and len(match.group(1)) >= len(opening) \
                     and not line.strip().lstrip(opening[0]):
                 opening = None
-    return fenced
+    return fenced, (opening, start) if opening else None
+
+
+def closing_fence(lines: list[str], position: int) -> str:
+    """A line that closes the code block left open at the end of the file, if inserting at position
+    would put text inside it; else "". Before, a save put the new entry inside such a block, where it
+    was taken for part of the code: reported as saved, but not loaded or listed as its own adjustment."""
+    block = unclosed_fence(lines)
+    return f"{block[0][0] * len(block[0])}\n" if block and position > block[1] else ""
 
 
 def commented_lines(lines: list[str]) -> set[int]:
@@ -503,8 +523,12 @@ def _add_entry(content: str, new_entry: str) -> Optional[str]:
     lines = content.splitlines(keepends=True)
     header, entries = _section_entries(lines)
     if header is None:
-        # No PERSONAL_ADJUSTMENTS_HEADER yet: add it at the end of the file
-        return content.rstrip() + f"\n\n{PERSONAL_ADJUSTMENTS_HEADER}\n\n{new_entry}"
+        # No PERSONAL_ADJUSTMENTS_HEADER yet: add it at the end of the file. A code block the user left
+        # open is closed first. Before, the heading went inside it, where it is not a heading: the save
+        # was reported as done, but the adjustment was neither loaded nor listed, and every later save
+        # added another heading inside the same block
+        closing = closing_fence(lines, len(lines))
+        return content.rstrip() + (f"\n{closing.rstrip()}" if closing else "") + f"\n\n{PERSONAL_ADJUSTMENTS_HEADER}\n\n{new_entry}"
 
     if any(entry_key(joined_entry(lines, e)) == entry_key(new_entry) for e in entries):
         return None
@@ -524,7 +548,7 @@ def _add_entry(content: str, new_entry: str) -> Optional[str]:
             insert_at += 1  # keep the blank line under the heading
     if insert_at > 0 and not lines[insert_at - 1].endswith("\n"):
         lines[insert_at - 1] += "\n"
-    lines.insert(insert_at, new_entry)
+    lines.insert(insert_at, closing_fence(lines, insert_at) + new_entry)
     return "".join(lines)
 
 
