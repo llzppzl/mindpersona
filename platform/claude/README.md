@@ -31,12 +31,10 @@ This needs Python 3.10 or newer (check with `python3 --version`; the python3 tha
 
 2. Add the MCP server to Claude Code, with the virtualenv's Python and the full path of mcp_server.py. On macOS/Linux, from the root of your clone:
    ```bash
-   # For you, in every project
    claude mcp add mindpersona -s user -- "$(pwd)/.venv/bin/python" "$(pwd)/platform/claude/mcp_server.py"
-
-   # Or only for the current project (saved in .mcp.json, so you can share it with your team)
-   claude mcp add mindpersona -s project -- "$(pwd)/.venv/bin/python" "$(pwd)/platform/claude/mcp_server.py"
    ```
+
+   `-s user` adds it for you in every project. To add it to one project only, run the command in that project's folder, with `-s project` and the full paths of your clone in place of `$(pwd)`. It is then saved in that project's `.mcp.json`. Those paths only work on your machine: to share the server with your team through `.mcp.json`, use the [quick setup](#quick-setup-recommended) command with `-s project`, which has no paths in it.
 
    On Windows, run `cd` in the root of your clone to see its full path, and use it in both places:
    ```bash

@@ -218,6 +218,22 @@ def test_every_clone_command_runs_the_server_with_the_virtualenv_python():
             assert ".venv" in line, (path, line)
 
 
+def test_project_scope_is_not_added_from_the_clone():
+    # The setup guide ran `claude mcp add -s project` "from the root of your clone", with $(pwd) paths,
+    # as the way to add the server to the current project and share it with the team. Claude Code
+    # saves a project server in .mcp.json in the folder the command runs in, so it went into the
+    # MindPersona clone, not the user's project, and its paths would not work for anyone else
+    for path in (REPO / "readme.md", REPO / "platform" / "claude" / "README.md"):
+        adds = [line for line in path.read_text(encoding="utf-8").splitlines()
+                if line.strip().startswith("claude mcp add") and "-s project" in line]
+        assert not [line for line in adds if "$(pwd)" in line], path
+    guide = (REPO / "platform" / "claude" / "README.md").read_text(encoding="utf-8")
+    clone = guide.split("## Setup from a clone", 1)[1].split("\n## ", 1)[0]
+    assert "run the command in that project's folder" in clone
+    assert "[quick setup](#quick-setup-recommended) command with `-s project`" in clone
+    assert "## Quick setup (recommended)" in guide
+
+
 def test_claude_md_numbers_adjustments_with_code_blocks_like_the_server():
     # In-repo mode lists the adjustments by CLAUDE.md's rules, and "Forget number 2" must remove
     # the same entry as the server. The server keeps a code block with the entry above it and
