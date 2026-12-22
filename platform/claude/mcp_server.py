@@ -314,9 +314,11 @@ def unquote(text: str) -> str:
     return text
 
 
-# A heading that ends the adjustments section: "# ..." or "## ...". A "### ..." heading that the
-# user added to group their adjustments is part of the section
-SECTION_HEADING = re.compile(r"^#{1,2}(\s|$)")
+# A heading at the start of a line, with its "#" marks in group 1. One at the level of the
+# adjustments heading or above ends the section, as in Markdown: "# ..." or "## ..." for the usual
+# "## Your personal adjustments". A smaller one, such as a "### ..." heading that the user added to
+# group their adjustments, is part of the section
+SECTION_HEADING = re.compile(r"^(#{1,6})(\s|$)")
 # Any Markdown heading, such as a "### Formatting" group. "#nofluff" is not one: it is a line of text
 GROUP_HEADING = re.compile(r"^\s*#+(\s|$)")
 # A separator line written by hand: "---", "***", "___" or "- - -". Before, it was listed as an
@@ -377,10 +379,17 @@ def _section_end(lines: list[str], header: int, fenced: Optional[set[int]] = Non
 
     Before, any line starting with "#" ended it, so adjustments grouped under a "### Formatting"
     heading were never loaded or listed, though they were in the file. A line in a code block or a
-    comment does not end it either (see hidden_lines)."""
+    comment does not end it either (see hidden_lines).
+
+    The level of the adjustments heading counts. Before, any "#" or "##" heading ended it, so under a
+    hand-written "# Your personal adjustments" with the entries grouped under "## Formatting" and
+    "## Tone", nothing was loaded or listed. And under a "### Your personal adjustments", the entries
+    of a later "### Ideas for later" were loaded as the user's adjustments."""
     fenced = hidden_lines(lines) if fenced is None else fenced
+    level = len(lines[header].strip()) - len(lines[header].strip().lstrip("#"))
     return next((i for i in range(header + 1, len(lines))
-                 if i not in fenced and SECTION_HEADING.match(lines[i])), len(lines))
+                 if i not in fenced and (match := SECTION_HEADING.match(lines[i])) and len(match.group(1)) <= level),
+                len(lines))
 
 
 # A Markdown heading line, with its text in group 1: "## Your personal adjustments ##" -> the words

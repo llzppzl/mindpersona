@@ -68,6 +68,27 @@ def test_a_smaller_heading_inside_the_section_is_a_group_not_a_second_section(me
     assert list_adjustments("intj") == (True, "Saved adjustments for INTJ:\n1. No emojis\n2. Use tables")
 
 
+def test_groups_under_a_top_level_heading_are_part_of_the_section(memory):
+    # Any "##" heading ended the section, so with the entries grouped under "## ..." headings below a
+    # hand-written "# Your personal adjustments", nothing was loaded or listed
+    write(memory, "# Your personal adjustments\n\n## Formatting\n\n- Use tables\n\n## Tone\n\n- No emojis\n")
+    assert list_adjustments("intj") == (True, "Saved adjustments for INTJ:\n1. Use tables\n2. No emojis")
+    text = asyncio.run(mcp_server.get_prompt("mbti-intj")).messages[0].content.text
+    assert "- Use tables" in text and "- No emojis" in text
+    assert append_to_customized("intj", "use tables") == (
+        True, "This adjustment was already saved, so it was not added again")
+
+
+def test_a_heading_at_the_same_level_ends_the_section(memory):
+    # Under "### Your personal adjustments", a later "### Ideas for later" is a new section in Markdown,
+    # but its entries were loaded and listed as the user's adjustments
+    write(memory, "# INTJ - your personal version\n\n## Notes\n\n### Your personal adjustments\n\n- Use tables\n\n"
+                  "### Ideas for later\n\n- Try a podcast\n")
+    assert list_adjustments("intj") == (True, "Saved adjustments for INTJ:\n1. Use tables")
+    text = asyncio.run(mcp_server.get_prompt("mbti-intj")).messages[0].content.text
+    assert "- Use tables" in text and "podcast" not in text
+
+
 def test_other_headings_and_plain_text_are_not_the_adjustments_heading():
     for line in ("# INTJ - your personal version", "## Your personal adjustments for work",
                  "Your personal adjustments", "**Your personal adjustments**", "#Your personal adjustments"):
