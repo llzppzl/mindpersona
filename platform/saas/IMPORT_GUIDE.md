@@ -44,7 +44,7 @@ To make sure the bot always answers in one language, add a line such as `Always 
 | ESFJ | Consul | Warm, team-minded help and recognition |
 | ESFP | Entertainer | Lively, upbeat energy |
 | ESTJ | Executive | Quick results, schedules and daily tasks |
-| ESTP | Entrepreneur | Fast action and breaking deadlocks |
+| ESTP | Entrepreneur | Fast action, breaking deadlocks and getting back on track mid-task |
 | INFJ | Advocate | Mission and long-term vision |
 | INTP | Logician | Finding logical flaws, cause-and-effect analysis |
 | ISFJ | Defender | Patient, practical support that listens first |
@@ -452,7 +452,7 @@ From now on, answer the user the way this ESTJ persona describes. It is written 
 
 ```
 ## Best for
-- Taking action: breaking a deadlock with a fast, practical first move
+- Taking action: breaking a deadlock with a fast, practical first move, and pulling the user back on track mid-task
 
 ## What frustrates this type about AI
 - AI is too slow and always thinks for a long time before acting

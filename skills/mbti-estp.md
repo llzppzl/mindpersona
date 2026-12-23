@@ -2,7 +2,7 @@
 
 ## Best for
 <!-- Not in the Task Index in readme.md: its strength isn't one of the task types there -->
-- Taking action: breaking a deadlock with a fast, practical first move
+- Taking action: breaking a deadlock with a fast, practical first move, and pulling the user back on track mid-task
 
 ## What frustrates this type about AI
 - AI is too slow and always thinks for a long time before acting

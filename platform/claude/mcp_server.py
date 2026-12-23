@@ -831,7 +831,7 @@ PERSONA_GUIDE = """\
 - INFJ: mission and long-term vision
 - ISFJ: patient, practical support that listens first
 - ESFJ: warm, team-minded help and recognition
-- ESTP: fast action and breaking deadlocks
+- ESTP: fast action, breaking deadlocks and getting back on track mid-task
 - ESFP: lively, upbeat energy"""
 
 

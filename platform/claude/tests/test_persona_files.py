@@ -885,6 +885,26 @@ def test_task_index_names_every_persona():
     assert named == set(TYPES), f"not in the Task Index: {sorted(set(TYPES) - named)}"
 
 
+def test_single_line_best_for_matches_the_readme_and_the_picker():
+    # The readme's second table and its "stuck at execution" pain point send readers to ESTP to be
+    # pulled back on track mid-task, but ESTP's "Best for" line and the load_persona guide said only
+    # "fast action and breaking deadlocks". So a user asking Claude which persona keeps them on track
+    # while they work was not pointed to ESTP. The readme row is the skill's line, said to the reader
+    import mcp_server
+    readme = (REPO / "readme.md").read_text(encoding="utf-8")
+    section = re.search(r"## Task Index\n(.*?)\n---", readme, re.DOTALL).group(1)
+    rows = dict(re.findall(r"^\| ([EI][SN][TF][JP]) \| ([^|]+?) \|$", section, re.MULTILINE))
+    assert len(rows) == 5
+    for mbti_type, good_at in rows.items():
+        text = (SKILLS / f"mbti-{mbti_type.lower()}.md").read_text(encoding="utf-8")
+        line = re.search(r"## Best for\n(?:<!--.*-->\n)?- (.+)\n", text).group(1)
+        said_to_reader = line.replace("the user has", "you have").replace("the user", "you")
+        assert good_at == said_to_reader, mbti_type
+    estp = re.search(r"^- ESTP: (.+)$", mcp_server.PERSONA_GUIDE, re.MULTILINE).group(1)
+    assert "back on track mid-task" in estp
+    assert "pull you back when you drift" in readme
+
+
 def test_best_for_tables_match_the_task_index():
     # A persona that claims a task the README recommends someone else for confuses the choice
     # (load_persona and the README both use the Task Index)

@@ -163,7 +163,7 @@ prompts:
     name: "ESTP - Entrepreneur"
     name_en: "Entrepreneur"
     file: "../../skills/mbti-estp.md"
-    description: "Fast action and breaking deadlocks"
+    description: "Fast action, breaking deadlocks and getting back on track mid-task"
     mbti_category: "SP"
     traits:
       - "Action-oriented"
