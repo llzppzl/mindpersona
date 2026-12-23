@@ -7,7 +7,7 @@
 git clone https://github.com/llzppzl/mindpersona.git
 cd mindpersona
 
-# Install dependencies into a virtualenv (on Windows: .venv\Scripts\pip and .venv\Scripts\python)
+# Install dependencies into a virtualenv (on Windows: py -m venv .venv, then .venv\Scripts\pip and .venv\Scripts\python)
 python3 -m venv .venv
 .venv/bin/pip install -r platform/claude/requirements.txt pytest
 

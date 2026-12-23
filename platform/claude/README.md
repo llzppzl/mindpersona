@@ -16,16 +16,16 @@ Restart Claude Code. uv downloads the server and a recent Python the first time.
 
 ## Setup from a clone
 
-This needs Python 3.10 or newer (check with `python3 --version`; the python3 that comes with macOS is 3.9).
+This needs Python 3.10 or newer (check with `python3 --version`; the python3 that comes with macOS is 3.9). On Windows, Python from python.org comes with the `py` command but no `python3`: use `py` in its place (`py --version`).
 
 1. In the root of your clone, create a virtualenv and install the dependencies into it. Recent Pythons (from Homebrew, uv, Ubuntu or Debian) refuse `pip install` outside a virtualenv, and it keeps the server's packages apart from your other projects:
    ```bash
-   python3 -m venv .venv
-
    # macOS/Linux
+   python3 -m venv .venv
    .venv/bin/pip install -r platform/claude/requirements.txt
 
    # Windows
+   py -m venv .venv
    .venv\Scripts\pip install -r platform\claude\requirements.txt
    ```
 
@@ -52,7 +52,7 @@ If `claude mcp list` shows `✘ Failed to connect` for mindpersona, run the comm
 | `MindPersona needs mcp 1.x` or `'Server' object has no attribute 'list_prompts'` | mcp 2.x is installed and your copy of MindPersona is from before it supported mcp 2. Update it (`git pull`, or install it again) |
 | `error: externally-managed-environment` from pip | You ran pip on your system Python, which Homebrew, uv, Ubuntu and Debian don't allow. Create the virtualenv from step 1 and use its pip and python |
 | `Failed to build cryptography` on an Intel Mac | Run `.venv/bin/pip install -r platform/claude/requirements.txt` again. It installs a cryptography version that has Intel wheels |
-| `MindPersona needs Python 3.10 or newer`, or `No matching distribution found for mcp` from pip | Your Python is too old. Install Python 3.10 or newer, delete `.venv`, create it again with the new Python (for example `python3.12 -m venv .venv`), install the dependencies and add the server again. Or use the quick setup with uv, which brings its own Python |
+| `MindPersona needs Python 3.10 or newer`, or `No matching distribution found for mcp` from pip | Your Python is too old. Install Python 3.10 or newer, delete `.venv`, create it again with the new Python (for example `python3.12 -m venv .venv`, or `py -3.12 -m venv .venv` on Windows), install the dependencies and add the server again. Or use the quick setup with uv, which brings its own Python |
 | `No module named mcp` | The python in `claude mcp add` is not the one you installed the dependencies with. Add the server again with the full path of the virtualenv's python (`.venv/bin/python`, or `.venv\Scripts\python.exe` on Windows) |
 
 ## Usage

@@ -202,6 +202,29 @@ def test_clone_setup_installs_into_a_virtualenv():
     assert ".venv/" in (REPO / ".gitignore").read_text(encoding="utf-8").splitlines()
 
 
+def test_windows_clone_setup_creates_the_virtualenv_with_py():
+    # The clone setup made the virtualenv with `python3 -m venv .venv` on every OS and only switched to
+    # .venv\Scripts for Windows. Python from python.org installs `python` and the `py` launcher on
+    # Windows, not `python3`, which there opens the Microsoft Store or is not found, so a Windows user
+    # stopped at the first command
+    sections = [
+        (REPO / "readme.md", "### Claude Code (MCP server)", "\n### "),
+        (REPO / "platform" / "claude" / "README.md", "## Setup from a clone", "\n## "),
+        (REPO / "CONTRIBUTING.md", "## Development setup", "\n## "),
+    ]
+    for path, start, end in sections:
+        section = path.read_text(encoding="utf-8").split(start, 1)[1].split(end, 1)[0]
+        assert "py -m venv .venv" in section, path
+        # What a line says for Windows: all of a line in the Windows commands, or the part of a
+        # sentence from "Windows" on
+        windows = [line.split("Windows", 1)[-1] for line in section.splitlines() if "\\Scripts" in line]
+        assert windows, path
+        assert not [line for line in windows if "python3 -m" in line or "python3 --" in line], path
+    guide = (REPO / "platform" / "claude" / "README.md").read_text(encoding="utf-8")
+    block = guide.split("# Windows\n", 1)[1].split("```", 1)[0]
+    assert block.split()[:4] == ["py", "-m", "venv", ".venv"]
+
+
 def test_every_clone_command_runs_the_server_with_the_virtualenv_python():
     # The "Default persona" example ran `python /absolute/path/to/mcp_server.py --persona intj`.
     # The dependencies are in .venv, so that python had no mcp ("No module named mcp"), and macOS

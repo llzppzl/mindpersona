@@ -123,7 +123,7 @@ python3 -m venv .venv
 claude mcp add mindpersona -s user -- "$(pwd)/.venv/bin/python" "$(pwd)/platform/claude/mcp_server.py"
 ```
 
-This needs Python 3.10 or newer (check with `python3 --version`; the python3 that comes with macOS is 3.9). The dependencies go into a virtualenv in `.venv`, because recent Pythons (from Homebrew, uv, Ubuntu or Debian) refuse `pip install` outside one. On Windows, use `.venv\Scripts\pip` and the full path of `.venv\Scripts\python.exe`. Restart Claude Code. Then:
+This needs Python 3.10 or newer (check with `python3 --version`; the python3 that comes with macOS is 3.9). The dependencies go into a virtualenv in `.venv`, because recent Pythons (from Homebrew, uv, Ubuntu or Debian) refuse `pip install` outside one. On Windows, Python from python.org comes with the `py` command but no `python3`: create the virtualenv with `py -m venv .venv` (check the version with `py --version`), then use `.venv\Scripts\pip` and the full path of `.venv\Scripts\python.exe`. Restart Claude Code. Then:
 
 | You type | What happens |
 |----------|--------------|
