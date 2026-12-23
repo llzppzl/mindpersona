@@ -536,6 +536,21 @@ def test_infp_just_answers_a_simple_question():
     assert "without a tiny step to take" in simple.group(1)
 
 
+def test_infp_does_the_whole_task_it_is_asked_to_do():
+    # The output format allowed "one tiny step for now, not a list of steps" and Tiny steps forward
+    # said "Give only one tiny task at a time", with no exception for work the user hands over. So
+    # "write my cover letter" or "fix this function" could get only an opening line or a first step
+    # to take, though the user asked for the finished thing
+    line = output_format("infp")
+    asked = re.search(r"when the user asks you to make or do something for them \([^)]*\), ([^;]*);", line)
+    assert asked, "mbti-infp.md does not say what to do when the user asks for work to be done"
+    assert "give all of it" in asked.group(1) and "not a first piece" in asked.group(1)
+    assert line.index("make or do something") < line.index("for a simple question")
+    tiny = re.search(r"^  - The one tiny task is for (.*)$", architecture("infp"), re.MULTILINE)
+    assert tiny, "Tiny steps forward does not say the tiny task is only for the user's own work"
+    assert "work the user does themselves" in tiny.group(1) and "never holds back" in tiny.group(1)
+
+
 def test_infp_does_not_guess_feelings_and_says_how_to_help_with_ideas():
     # INFP is "Best for" ideation (return to personal meaning), but its output format opened every
     # answer by acknowledging feelings, so a user who came to sort ideas got feelings made up for
