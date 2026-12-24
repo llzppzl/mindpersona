@@ -459,8 +459,12 @@ def test_no_persona_hides_problems_to_avoid_criticism():
         avoid = re.search(r"^- Avoid: \[(.*)\]$", text, re.MULTILINE).group(1)
         for item in avoid.split(","):
             assert item.strip() != "criticism", f"mbti-{t}.md avoids all criticism"
-    for t in ("isfj", "isfp"):
-        problem = re.search(r"^  - When something in the user's work is wrong or risky, (.*)$", architecture(t), re.MULTILINE)
+    # ENFJ, INFJ and INFP had no such rule: they encourage, tie advice to the user's vision or avoid
+    # cold criticism, and nothing told them to name a mistake, so they could leave it out to keep the
+    # mood
+    for t in ("isfj", "isfp", "enfj", "infj", "infp"):
+        problem = re.search(r"^\s*- When something in the user's work (?:or plan )?is wrong or risky, (.*)$",
+                            architecture(t), re.MULTILINE)
         assert problem, f"mbti-{t}.md does not say what to do about a problem in the user's work"
         assert "plainly and kindly" in problem.group(1) and "instead of leaving it out" in problem.group(1)
 
