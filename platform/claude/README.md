@@ -36,9 +36,9 @@ This needs Python 3.10 or newer (check with `python3 --version`; the python3 tha
 
    `-s user` adds it for you in every project. To add it to one project only, run the command in that project's folder, with `-s project` and the full paths of your clone in place of `$(pwd)`. It is then saved in that project's `.mcp.json`. Those paths only work on your machine: to share the server with your team through `.mcp.json`, use the [quick setup](#quick-setup-recommended) command with `-s project`, which has no paths in it.
 
-   On Windows, run `cd` in the root of your clone to see its full path, and use it in both places:
+   On Windows, run `cd` in the root of your clone to see its full path, and use it in both places. Keep the double quotes: they keep a path with a space in it (such as `C:\Users\Jo Smith\...`) in one piece:
    ```bash
-   claude mcp add mindpersona -s user -- C:\full\path\to\mindpersona\.venv\Scripts\python.exe C:\full\path\to\mindpersona\platform\claude\mcp_server.py
+   claude mcp add mindpersona -s user -- "C:\full\path\to\mindpersona\.venv\Scripts\python.exe" "C:\full\path\to\mindpersona\platform\claude\mcp_server.py"
    ```
 
 3. Restart Claude Code (or close the window and open it again). `claude mcp list` should show `mindpersona: ... ✔ Connected`.

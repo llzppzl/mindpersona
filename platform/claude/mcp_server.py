@@ -1040,19 +1040,32 @@ STARTUP_TYPES = ["intj", "intp", "infj", "infp", "istj", "isfj", "istp", "isfp",
 UVX_COMMAND = "uvx --from git+https://github.com/llzppzl/mindpersona mindpersona"
 
 
-def server_command(environ: dict) -> str:
-    """The command that starts this server, as `claude mcp add` takes it: the mindpersona command
-    (mindpersona/cli.py sets MINDPERSONA_COMMAND), or this python and this file."""
+def quote_path(path: str, windows: bool) -> str:
+    """path as a shell takes it in one piece.
+
+    On Windows a path is put in double quotes when it needs them. Before, it was quoted for a Unix
+    shell, in single quotes, which cmd.exe keeps as part of the text: every Windows path has a
+    backslash, so the printed `claude mcp add` line had 'C:\\...\\python.exe' in it and failed when
+    pasted into the Command Prompt. Double quotes work there and in PowerShell."""
     import shlex
+    import subprocess
+    return subprocess.list2cmdline([path]) if windows else shlex.quote(path)
+
+
+def server_command(environ: dict, windows: Optional[bool] = None) -> str:
+    """The command that starts this server, as `claude mcp add` takes it: the mindpersona command
+    (mindpersona/cli.py sets MINDPERSONA_COMMAND), or this python and this file. windows says how
+    to quote paths; by default, as the OS this runs on needs."""
     import sys
+    windows = os.name == "nt" if windows is None else windows
     command = environ.get("MINDPERSONA_COMMAND")
     # uvx runs the command from its cache (.../uv/archive-v0/<id>/bin/mindpersona or
     # environments-v2/...), which uv may delete: give the uvx line from the README instead
     if command and any(part.startswith(("archive-v", "environments-v")) for part in Path(command).parts):
         return UVX_COMMAND
     if command:
-        return shlex.quote(command)
-    return f"{shlex.quote(sys.executable)} {shlex.quote(str(Path(__file__).resolve()))}"
+        return quote_path(command, windows)
+    return f"{quote_path(sys.executable, windows)} {quote_path(str(Path(__file__).resolve()), windows)}"
 
 
 def terminal_notice(environ: dict) -> str:
