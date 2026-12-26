@@ -156,3 +156,36 @@ def test_inline_code_in_three_backticks_does_not_open_a_code_block(memory):
     assert list_adjustments("intj")[1].splitlines()[1:] == ["1. ```json``` only when I ask", "2. No emojis", "3. Be brief"]
     assert remove_adjustment("intj", 1)[0]
     assert saved(memory) == "## Your personal adjustments\n\n- No emojis\n- Be brief\n"
+
+
+@pytest.mark.parametrize("example", ["- ```json\n  {\"a\": 1}\n  ```\n", "1. ~~~\n   # x\n\n   y\n   ~~~\n",
+                                     "- ```json\n{\"a\": 1}\n```\n"])
+def test_a_code_block_opened_on_the_bullet_line_ends_at_its_closing_fence(memory, example):
+    # The closing fence was taken for an opening one, so the entries below were listed as part of the
+    # example, and forgetting the example deleted them all
+    before, after = "## Your personal adjustments\n\n- One\n", "- Two\n- Three\n"
+    (memory / "customized-intj.md").write_text(before + example + after, encoding="utf-8")
+    listed = list_adjustments("intj")[1].splitlines()[1:]
+    assert len(listed) == 4
+    assert listed[0] == "1. One" and listed[2:] == ["3. Two", "4. Three"]
+    assert append_to_customized("intj", "Two")[1].startswith("This adjustment was already saved")
+    assert remove_adjustment("intj", 2)[0]
+    assert saved(memory) == before + after
+
+
+@pytest.mark.parametrize("after", ["- Two\n", "## Notes\n\nNot an adjustment.\n"])
+def test_a_code_block_opened_on_the_bullet_line_and_never_closed_ends_with_its_item(memory, after):
+    (memory / "customized-intj.md").write_text(
+        "## Your personal adjustments\n\n- ```json\n  x\n" + after, encoding="utf-8")
+    assert list_adjustments("intj")[1].splitlines()[1] == "1. ```json x"
+    assert "Not an adjustment" not in persona()
+    assert remove_adjustment("intj", 1)[0]
+    assert saved(memory) == "## Your personal adjustments\n\n" + after
+
+
+def test_a_save_after_a_code_block_opened_on_the_last_bullet_line_is_its_own_entry(memory):
+    (memory / "customized-intj.md").write_text(
+        "## Your personal adjustments\n\n- ```json\n  x\n", encoding="utf-8")
+    assert append_to_customized("intj", "Be brief") == (True, "Feedback saved")
+    listed = list_adjustments("intj")[1].splitlines()[1:]
+    assert len(listed) == 2 and listed[1].endswith("Be brief")

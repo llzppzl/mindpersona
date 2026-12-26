@@ -333,6 +333,10 @@ THEMATIC_BREAK = re.compile(r"^\s*([-*_])(\s*\1){2,}\s*$")
 # "```json``` only when I ask" opened a code block that took in every adjustment below it: they were
 # listed as one, and removing that one deleted them all
 FENCE = re.compile(r"^\s*(`{3,}(?=[^`]*$)|~{3,})")
+# A list item that starts with a code block: "- ```json" or "1. ~~~"
+ITEM_FENCE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(`{3,}(?=[^`]*$)|~{3,})")
+# A line that starts a list item, and so ends a code block of the item before it
+LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s")
 
 
 def fenced_lines(lines: list[str]) -> set[int]:
@@ -363,7 +367,13 @@ def _blocks(lines: list[str]) -> tuple[set[int], set[int], Optional[tuple[str, i
     Read from the top, as in Markdown: whichever starts first holds the other. Before, the two were
     looked for separately. A "```" in a comment opened a code block that ran on after the comment, so
     the adjustments below were not loaded, or were all listed as one, and removing that one deleted
-    them all. And a "<!-- ... -->" line in a code example was left out of what was loaded."""
+    them all. And a "<!-- ... -->" line in a code example was left out of what was loaded.
+
+    A block can also open on the line of its list item ("- ```json"). That line is not counted as
+    fenced, because it starts an entry. The block ends at its closing fence, or, if that is missing,
+    before the next list item or heading that is not indented under the item. Before, such an opening
+    was not seen, so the closing "```" opened a block instead: every adjustment below it was listed
+    as part of that entry, and removing the entry deleted them all."""
     text = ""
     starts = []
     for line in lines:
@@ -373,18 +383,24 @@ def _blocks(lines: list[str]) -> tuple[set[int], set[int], Optional[tuple[str, i
     commented: set[int] = set()
     opening = None
     start = 0
+    item_indent = None  # of the list item the open block started on, if it started on one
     for i, line in enumerate(lines):
         if i in commented:
             continue
         match = FENCE.match(line)
+        if opening is not None and item_indent is not None and _indent(line) <= item_indent \
+                and (LIST_ITEM.match(line) or SECTION_HEADING.match(line)):
+            opening = None
         if opening is not None:
             fenced.add(i)
             if match and match.group(1)[0] == opening[0] and len(match.group(1)) >= len(opening) \
                     and not line.strip().lstrip(opening[0]):
                 opening = None
         elif match:
-            opening, start = match.group(1), i
+            opening, start, item_indent = match.group(1), i, None
             fenced.add(i)
+        elif match := ITEM_FENCE.match(line):
+            opening, start, item_indent = match.group(1), i, _indent(line)
         elif comment := COMMENT_BLOCK.match(text, starts[i]):
             commented.update(n for n in range(i, len(lines)) if starts[n] < comment.end())
     return fenced, commented, (opening, start) if opening else None
