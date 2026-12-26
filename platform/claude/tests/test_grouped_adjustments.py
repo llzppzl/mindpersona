@@ -125,3 +125,25 @@ def test_a_heading_written_by_hand_in_another_case_is_found(memory, heading):
     text = saved(memory)
     assert text.casefold().count("your personal adjustments") == 1
     assert text.index("No emojis") < text.index("Be brief")
+
+
+def test_the_same_words_in_a_group_do_not_stop_a_save_for_every_answer(memory):
+    # "Use tables" under "### Code reviews" applies only there, but a later "Use tables" for every
+    # answer was reported as already saved, so the other answers never got it
+    (memory / "customized-intj.md").write_text(
+        "## Your personal adjustments\n\n- No emojis\n\n### Code reviews\n\n- Use tables\n", encoding="utf-8")
+    assert append_to_customized("intj", "Use tables") == (True, "Feedback saved")
+    text = saved(memory)
+    assert text.count("Use tables") == 2
+    assert text.index("Use tables") < text.index("### Code reviews")
+    # Saved for every answer now, so it is not added a third time
+    assert append_to_customized("intj", "use tables.")[1].startswith("This adjustment was already saved")
+    assert saved(memory) == text
+
+
+def test_an_adjustment_in_a_second_section_is_not_saved_again(memory):
+    # Older versions could write a second adjustments heading; its ungrouped entries still count
+    (memory / "customized-intj.md").write_text(
+        "## Your personal adjustments\n\n- One\n\n### Tone\n\n- Be gentle\n\n"
+        "## Your personal adjustments\n\n- Use tables\n", encoding="utf-8")
+    assert append_to_customized("intj", "Use tables")[1].startswith("This adjustment was already saved")

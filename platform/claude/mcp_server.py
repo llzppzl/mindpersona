@@ -547,7 +547,7 @@ def joined_entry(lines: list[str], entry: list[int]) -> str:
 
 def _add_entry(content: str, new_entry: str) -> Optional[str]:
     """Insert new_entry after the last entry under PERSONAL_ADJUSTMENTS_HEADER.
-    Returns None if this adjustment is already saved.
+    Returns None if this adjustment is already saved for every answer (outside the user's groups).
 
     The new entry is compared as it will be saved, with its bullet and time. Before, the bare
     summary was, and entry_key took a leading "*", "-" or "+" of it for a bullet: "**Bold** the
@@ -563,16 +563,23 @@ def _add_entry(content: str, new_entry: str) -> Optional[str]:
         closing = closing_fence(lines, len(lines))
         return content.rstrip() + (f"\n{closing.rstrip()}" if closing else "") + f"\n\n{PERSONAL_ADJUSTMENTS_HEADER}\n\n{new_entry}"
 
-    if any(entry_key(joined_entry(lines, e)) == entry_key(new_entry) for e in entries):
-        return None
-
     # New entries go in the ungrouped part of the first section, before the first "### ..." heading
     # the user added
     fenced = hidden_lines(lines)
-    first_end = _section_end(lines, header, fenced)
-    first_group = next((i for i in range(header + 1, first_end)
-                        if i not in fenced and GROUP_HEADING.match(lines[i])), first_end)
-    ungrouped = [e for e in entries if e[0] < first_group]
+
+    def ungrouped_entries(section: int, end: int) -> list[list[int]]:
+        first_group = next((i for i in range(section + 1, end)
+                            if i not in fenced and GROUP_HEADING.match(lines[i])), end)
+        return [e for e in entries if section < e[0] < first_group]
+
+    # Only entries outside the user's groups count as the same adjustment. One under "### Code reviews"
+    # reads as applying only there: before, a later "Use tables" for every answer was reported as
+    # already saved because of it, and the other answers never got it
+    if any(entry_key(joined_entry(lines, e)) == entry_key(new_entry)
+           for section, end in _sections(lines) for e in ungrouped_entries(section, end)):
+        return None
+
+    ungrouped = ungrouped_entries(header, _section_end(lines, header, fenced))
     if ungrouped:
         insert_at = ungrouped[-1][-1] + 1
     else:

@@ -75,8 +75,9 @@ def test_groups_under_a_top_level_heading_are_part_of_the_section(memory):
     assert list_adjustments("intj") == (True, "Saved adjustments for INTJ:\n1. Use tables\n2. No emojis")
     text = asyncio.run(mcp_server.get_prompt("mbti-intj")).messages[0].content.text
     assert "- Use tables" in text and "- No emojis" in text
-    assert append_to_customized("intj", "use tables") == (
-        True, "This adjustment was already saved, so it was not added again")
+    # A save goes above the groups, also when a group has the same words (it may apply only there)
+    assert append_to_customized("intj", "use tables") == (True, "Feedback saved")
+    assert saved(memory).index("use tables") < saved(memory).index("## Formatting")
 
 
 def test_a_heading_at_the_same_level_ends_the_section(memory):
