@@ -147,3 +147,12 @@ def test_a_comment_in_a_code_block_is_loaded_with_the_example(memory):
         "## Your personal adjustments\n\n- Start HTML like this:\n```html\n<!-- page: name -->\n<h1>x</h1>\n```\n",
         encoding="utf-8")
     assert "```html\n<!-- page: name -->\n<h1>x</h1>\n```" in persona()
+
+
+def test_inline_code_in_three_backticks_does_not_open_a_code_block(memory):
+    # All three were listed as one adjustment, so forgetting number 1 deleted them all
+    (memory / "customized-intj.md").write_text(
+        "## Your personal adjustments\n\n```json``` only when I ask\n- No emojis\n- Be brief\n", encoding="utf-8")
+    assert list_adjustments("intj")[1].splitlines()[1:] == ["1. ```json``` only when I ask", "2. No emojis", "3. Be brief"]
+    assert remove_adjustment("intj", 1)[0]
+    assert saved(memory) == "## Your personal adjustments\n\n- No emojis\n- Be brief\n"

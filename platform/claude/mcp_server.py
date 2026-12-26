@@ -328,8 +328,11 @@ GROUP_HEADING = re.compile(r"^\s*#+(\s|$)")
 THEMATIC_BREAK = re.compile(r"^\s*([-*_])(\s*\1){2,}\s*$")
 
 
-# The line that opens or closes a fenced code block: ``` or ~~~ (three or more), maybe indented
-FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
+# The line that opens or closes a fenced code block: ``` or ~~~ (three or more), maybe indented. As in
+# Markdown, a line with more backticks after the ``` is text with inline code. Before, a line such as
+# "```json``` only when I ask" opened a code block that took in every adjustment below it: they were
+# listed as one, and removing that one deleted them all
+FENCE = re.compile(r"^\s*(`{3,}(?=[^`]*$)|~{3,})")
 
 
 def fenced_lines(lines: list[str]) -> set[int]:
