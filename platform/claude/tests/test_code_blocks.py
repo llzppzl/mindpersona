@@ -121,3 +121,29 @@ def test_a_code_block_that_opens_after_the_new_entry_is_left_alone(memory):
     text = saved(memory)
     assert text.count("```") == 1
     assert text.index("- No emojis") < text.index("Be brief") < text.index("### Code")
+
+
+def test_a_fence_in_a_comment_does_not_join_the_adjustments_after_it(memory):
+    # "One", "Two" and "Three" were listed as one adjustment, so forgetting number 1 deleted them all
+    (memory / "customized-intj.md").write_text(
+        "## Your personal adjustments\n\n- One\n<!--\n- Old:\n```\n-->\n- Two\n- Three\n", encoding="utf-8")
+    assert list_adjustments("intj")[1].splitlines()[1:] == ["1. One", "2. Two", "3. Three"]
+    assert remove_adjustment("intj", 1)[0]
+    assert saved(memory) == "## Your personal adjustments\n\n<!--\n- Old:\n```\n-->\n- Two\n- Three\n"
+
+
+def test_a_fence_in_a_comment_above_the_heading_does_not_hide_the_adjustments(memory):
+    # Nothing was loaded or listed, and the next save added a second heading at the end
+    (memory / "customized-intj.md").write_text(
+        "<!-- old notes\n```\nexample\n-->\n\n## Your personal adjustments\n\n- Use tables\n", encoding="utf-8")
+    assert list_adjustments("intj")[1].splitlines()[1:] == ["1. Use tables"]
+    assert "- Use tables" in persona()
+    assert append_to_customized("intj", "Be brief")[0]
+    assert saved(memory).count("## Your personal adjustments") == 1
+
+
+def test_a_comment_in_a_code_block_is_loaded_with_the_example(memory):
+    (memory / "customized-intj.md").write_text(
+        "## Your personal adjustments\n\n- Start HTML like this:\n```html\n<!-- page: name -->\n<h1>x</h1>\n```\n",
+        encoding="utf-8")
+    assert "```html\n<!-- page: name -->\n<h1>x</h1>\n```" in persona()

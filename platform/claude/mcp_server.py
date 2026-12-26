@@ -155,7 +155,8 @@ def extract_adjustments(customized: str) -> str:
     lines = customized.splitlines()
     if not _section_entries(lines)[1]:
         return ""
-    section = "\n\n".join(COMMENT_BLOCK.sub("", "\n".join(lines[header + 1:end]))
+    commented = commented_lines(lines)
+    section = "\n\n".join("\n".join("" if i in commented else lines[i] for i in range(header + 1, end))
                           for header, end in _sections(lines))
     # The removed comments leave blank lines behind: keep at most one between two lines
     return re.sub(r"\n\s*\n", "\n\n", section).strip()
@@ -349,21 +350,41 @@ def unclosed_fence(lines: list[str]) -> Optional[tuple[str, int]]:
 
 def _fences(lines: list[str]) -> tuple[set[int], Optional[tuple[str, int]]]:
     """(the indexes of the lines in fenced code blocks, the block left open as unclosed_fence gives it)"""
+    fenced, _, block = _blocks(lines)
+    return fenced, block
+
+
+def _blocks(lines: list[str]) -> tuple[set[int], set[int], Optional[tuple[str, int]]]:
+    """(the lines in fenced code blocks, the lines in whole-line comments, the code block left open).
+
+    Read from the top, as in Markdown: whichever starts first holds the other. Before, the two were
+    looked for separately. A "```" in a comment opened a code block that ran on after the comment, so
+    the adjustments below were not loaded, or were all listed as one, and removing that one deleted
+    them all. And a "<!-- ... -->" line in a code example was left out of what was loaded."""
+    text = ""
+    starts = []
+    for line in lines:
+        starts.append(len(text))
+        text += line.rstrip("\r\n") + "\n"
     fenced: set[int] = set()
+    commented: set[int] = set()
     opening = None
     start = 0
     for i, line in enumerate(lines):
+        if i in commented:
+            continue
         match = FENCE.match(line)
-        if opening is None:
-            if match:
-                opening, start = match.group(1), i
-                fenced.add(i)
-        else:
+        if opening is not None:
             fenced.add(i)
             if match and match.group(1)[0] == opening[0] and len(match.group(1)) >= len(opening) \
                     and not line.strip().lstrip(opening[0]):
                 opening = None
-    return fenced, (opening, start) if opening else None
+        elif match:
+            opening, start = match.group(1), i
+            fenced.add(i)
+        elif comment := COMMENT_BLOCK.match(text, starts[i]):
+            commented.update(n for n in range(i, len(lines)) if starts[n] < comment.end())
+    return fenced, commented, (opening, start) if opening else None
 
 
 def closing_fence(lines: list[str], position: int) -> str:
@@ -381,12 +402,7 @@ def commented_lines(lines: list[str]) -> set[int]:
     a heading in such a comment was still taken for the adjustments heading: the commented-out
     adjustments were loaded with the persona and listed, the closing "-->" was listed as an
     adjustment, and the next save was written inside the comment."""
-    text = "".join(line if line.endswith("\n") else line + "\n" for line in lines)
-    commented: set[int] = set()
-    for match in COMMENT_BLOCK.finditer(text):
-        first = text.count("\n", 0, match.start())
-        commented.update(range(first, first + match.group(0).count("\n") + 1))
-    return commented
+    return _blocks(lines)[1]
 
 
 def hidden_lines(lines: list[str]) -> set[int]:
@@ -470,24 +486,22 @@ def _section_entries(lines: list[str]) -> tuple[Optional[int], list[list[int]]]:
     if not sections:
         return None, []
     entries: list[list[int]] = []
-    fenced = fenced_lines(lines)
+    fenced, commented, _ = _blocks(lines)
     for header, section_end in sections:
-        section = "".join(line if line.endswith("\n") else line + "\n" for line in lines[header + 1:section_end])
-        # Blank out the comments that extract_adjustments removes, keeping the line count
-        section = COMMENT_BLOCK.sub(lambda m: "\n" * m.group(0).count("\n"), section)
         current: Optional[list[int]] = None
-        for n, line in enumerate(section.splitlines()):
-            if current and header + 1 + n in fenced:
+        for i in range(header + 1, section_end):
+            line = lines[i]
+            if current and i in fenced:
                 # A code block, blank lines included, belongs to the entry above it, like an indented line
-                current.append(header + 1 + n)
-            elif not line.strip():
+                current.append(i)
+            elif i in commented or not line.strip():
                 continue
-            elif (GROUP_HEADING.match(line) or THEMATIC_BREAK.match(line)) and header + 1 + n not in fenced:
+            elif (GROUP_HEADING.match(line) or THEMATIC_BREAK.match(line)) and i not in fenced:
                 current = None
             elif current and _indent(line) > _indent(lines[current[0]]):
-                current.append(header + 1 + n)
+                current.append(i)
             else:
-                current = [header + 1 + n]
+                current = [i]
                 entries.append(current)
     return sections[0][0], entries
 
