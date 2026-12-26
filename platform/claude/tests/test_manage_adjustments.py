@@ -217,3 +217,24 @@ def test_the_tools_are_offered_and_work_through_call_tool(memory):
     assert "1. [" in listed
     removed = asyncio.run(mcp_server.call_tool("remove_adjustment", {"mbti_type": "isfp", "number": 1}))[0].text
     assert removed.startswith("Removed:") and "No saved adjustments for ISFP." in removed
+
+
+@pytest.mark.parametrize("text", ["- Use tables\n- No emojis\n", "# INTJ\n\n## My preferences\n\n- Use tables\n"])
+def test_list_says_why_text_without_the_heading_is_not_loaded(memory, text):
+    # The reply was only "No saved adjustments", so a user who wrote the file by hand could not tell
+    # why it had no effect
+    path = memory / "customized-intj.md"
+    path.write_text(text, encoding="utf-8")
+    ok, reply = list_adjustments("intj")
+    assert ok and reply.startswith("No saved adjustments for INTJ. But ")
+    assert str(path) in reply and mcp_server.PERSONAL_ADJUSTMENTS_HEADER in reply
+    # Doing what it says makes the adjustments load
+    path.write_text(text.replace("- Use", f"{mcp_server.PERSONAL_ADJUSTMENTS_HEADER}\n- Use"), encoding="utf-8")
+    assert list_adjustments("intj")[1].splitlines()[1] == "1. Use tables"
+
+
+@pytest.mark.parametrize("text", ["", "# INTJ\n\n---\n", "<!--\n- Use tables\n-->\n",
+                                  "## Your personal adjustments\n\n## Notes\n\nMine\n"])
+def test_list_gives_no_heading_note_when_nothing_is_missed(memory, text):
+    (memory / "customized-intj.md").write_text(text, encoding="utf-8")
+    assert list_adjustments("intj") == (True, "No saved adjustments for INTJ.")

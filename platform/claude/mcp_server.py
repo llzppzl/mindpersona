@@ -722,13 +722,30 @@ def _read_entries(mbti_type: str):
     return lines, _section_entries(lines)[1], customized_file, None
 
 
+def has_text_without_heading(lines: list[str]) -> bool:
+    """Whether the file has text but no adjustments heading, so nothing in it is loaded. Headings,
+    separator lines, comments and code blocks alone do not count."""
+    hidden = hidden_lines(lines)
+    return not _sections(lines) and any(
+        line.strip() and i not in hidden and not GROUP_HEADING.match(line) and not THEMATIC_BREAK.match(line)
+        for i, line in enumerate(lines))
+
+
 def list_adjustments(mbti_type: str) -> tuple[bool, str]:
-    """The saved adjustments for a type, numbered from 1, as the user can read them"""
-    lines, entries, _, error = _read_entries(mbti_type)
+    """The saved adjustments for a type, numbered from 1, as the user can read them.
+
+    A file written by hand without the adjustments heading, or with another one such as "## My
+    preferences", is not loaded. Before, the reply was only that nothing was saved, so the user could
+    not tell why their file had no effect."""
+    lines, entries, path, error = _read_entries(mbti_type)
     if error:
         return False, error
     if not entries:
-        return True, f"No saved adjustments for {mbti_type.upper()}."
+        nothing = f"No saved adjustments for {mbti_type.upper()}."
+        if has_text_without_heading(lines):
+            nothing += (f" But {path} has text that is not loaded, because it has no \"{PERSONAL_ADJUSTMENTS_HEADER}\" "
+                        "heading. Tell the user: to use that text, put this heading on its own line directly above it.")
+        return True, nothing
     numbered = "\n".join(f"{n}. {entry_text(joined_entry(lines, e))}" for n, e in enumerate(entries, 1))
     return True, f"Saved adjustments for {mbti_type.upper()}:\n{numbered}"
 
