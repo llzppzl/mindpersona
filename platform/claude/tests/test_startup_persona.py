@@ -72,8 +72,30 @@ def test_instructions_hold_the_persona_and_saved_adjustments(temp_memory_dir):
     text = asyncio.run(persona_instructions("intj"))
     prompt = asyncio.run(get_prompt("mbti-intj")).messages[0].content.text
     assert text.startswith("The user chose the MindPersona INTJ persona as their default.")
-    assert text.endswith(prompt)
-    assert "Answer in English" in text
+    # All of the prompt but its long part about saving feedback, which is one sentence here
+    persona = prompt.split("\n---\n\n## Saving feedback")[0].rstrip()
+    assert text.endswith(f"{persona}\n\n(End of the INTJ persona)")
+    assert "Answer in English" in text and "## Using this persona" in text
+    assert "`update_mbti_memory` tool (`mbti_type` = \"intj\")" in text
+
+
+@pytest.mark.parametrize("mbti", mcp_server.MBTI_TYPES)
+def test_a_cut_in_the_instructions_does_not_go_unnoticed(temp_memory_dir, mbti):
+    # Claude Code drops what comes after 4,096 characters (2,048 before 2.1.296). Every persona was
+    # longer than 3,100, so the end of it, and of the adjustments, did not always reach the model
+    load = f'call the `load_persona` tool with `mbti_type` = "{mbti}"'
+    end = f"(End of the {mbti.upper()} persona)"
+    for n in range(12):
+        text = asyncio.run(persona_instructions(mbti))
+        assert len(text) <= 4096
+        # An older Claude Code keeps the start, which says what to do when the end line is missing
+        assert load in text[:2048]
+        complete = text.endswith(end) and "## Using this persona" in text and text.count("Adjustment number") == n
+        # All of the persona and the adjustments, or only where to get them; never a part
+        assert complete or ("## Using this persona" not in text and "Adjustment number" not in text)
+        assert complete or n > 0, "a persona without adjustments must fit"
+        assert mcp_server.append_to_customized(mbti, f"Adjustment number {n}: " + "words " * 30)[0]
+    assert not complete
 
 
 def initialize(*args, env=None):

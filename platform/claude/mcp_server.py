@@ -1119,13 +1119,33 @@ def startup_persona(argv: list[str], environ: dict) -> Optional[str]:
     return persona
 
 
+# Claude Code cuts longer server instructions: at 4,096 characters since 2.1.296, at 2,048 before that
+MAX_INSTRUCTIONS_CHARS = 4096
+
+
 async def persona_instructions(persona: str) -> str:
     """Server instructions that make the persona the default. MCP clients such as Claude Code add
-    them to the model's context in every session, so no slash prompt is needed."""
-    result = await get_prompt(f"mbti-{persona}")
-    return (f"The user chose the MindPersona {persona.upper()} persona as their default. Answer as it "
-            f"says in every conversation unless they ask for another persona.\n\n"
-            + result.messages[0].content.text)
+    them to the model's context in every session, so no slash prompt is needed.
+
+    Before, the whole prompt was sent, 3,100 characters or more for every type, and Claude Code dropped
+    what was over its limit without a word: how to use the persona, and with a few saved adjustments
+    some of those too. Now the long part about saving feedback is one sentence (the tool descriptions
+    say the rest), and the text closes with an end line: where it was cut, the model sees that the line
+    is missing and gets the rest from load_persona, which has no such limit. When the persona and the
+    adjustments are over the newest limit, the model is told to get all of it from there."""
+    prompt = await persona_text(persona)
+    name = persona.upper()
+    load = f"call the `load_persona` tool with `mbti_type` = \"{persona}\" before your first answer and follow what it returns"
+    intro = (f"The user chose the MindPersona {name} persona as their default. Answer as it "
+             f"says in every conversation unless they ask for another persona. "
+             f"When the user asks for a lasting change in how you answer them, save it with the "
+             f"`update_mbti_memory` tool (`mbti_type` = \"{persona}\").")
+    end = f"(End of the {name} persona)"
+    persona_part = prompt.removesuffix(TRIGGER_INSTRUCTION.format(mbti_type=persona)).rstrip()
+    full = f"{intro} If the line \"{end}\" is missing below, this text was cut: {load}.\n\n{persona_part}\n\n{end}"
+    if len(full) <= MAX_INSTRUCTIONS_CHARS:
+        return full
+    return f"{intro}\n\nThe persona and the user's saved adjustments are too long for this text: {load}."
 
 
 if __name__ == "__main__":
