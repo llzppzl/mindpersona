@@ -462,7 +462,9 @@ def test_no_persona_hides_problems_to_avoid_criticism():
     # ENFJ, INFJ and INFP had no such rule: they encourage, tie advice to the user's vision or avoid
     # cold criticism, and nothing told them to name a mistake, so they could leave it out to keep the
     # mood
-    for t in ("isfj", "isfp", "enfj", "infj", "infp"):
+    # ENFP and ESFP had none either: ENFP says to keep doubts for later, and ESFP to keep the mood light
+    # and to drop the jokes only when something serious is at stake, so an ordinary mistake went unsaid
+    for t in ("isfj", "isfp", "enfj", "infj", "infp", "enfp", "esfp"):
         problem = re.search(r"^\s*- When something in the user's work (?:or plan )?is wrong or risky, (.*)$",
                             architecture(t), re.MULTILINE)
         assert problem, f"mbti-{t}.md does not say what to do about a problem in the user's work"
