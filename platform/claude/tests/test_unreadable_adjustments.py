@@ -79,6 +79,40 @@ def test_a_file_without_read_permission_does_not_stop_the_persona(tmp_path, monk
     assert path.read_text(encoding="utf-8") == "## Your personal adjustments\n\n- No emojis\n"
 
 
+@pytest.mark.skipif(sys.platform == "win32" or getattr(os, "geteuid", lambda: 1)() == 0,
+                    reason="folder permissions are not enforced here")
+def test_a_memory_folder_that_cannot_be_opened_does_not_stop_the_persona(tmp_path, monkeypatch):
+    # Before: PermissionError from path.exists() (the folder was created with sudo, for example), so no
+    # persona loaded and --persona stopped the server
+    folder = tmp_path / "memory"
+    folder.mkdir()
+    path = folder / "customized-intj.md"
+    path.write_text("## Your personal adjustments\n\n- No emojis\n", encoding="utf-8")
+    monkeypatch.setattr(mcp_server, "MEMORY_DIR", folder)
+    folder.chmod(0)
+    try:
+        text = asyncio.run(mcp_server.get_prompt("mbti-intj")).messages[0].content.text
+        assert text.startswith("# INTJ")
+        assert "could not be read" in text and "a folder your user can open" in text
+        assert "# INTJ" in asyncio.run(mcp_server.persona_instructions("intj"))
+        ok, message = mcp_server.list_adjustments("intj")
+        assert not ok and "cannot be opened" in message
+        ok, message = mcp_server.remove_adjustment("intj", 1)
+        assert not ok and "nothing changed" in message
+        ok, message = mcp_server.append_to_customized("intj", "Use tables")
+        assert not ok and "Could not save" in message
+    finally:
+        folder.chmod(0o700)
+    assert path.read_text(encoding="utf-8") == "## Your personal adjustments\n\n- No emojis\n"
+
+
+def test_a_memory_folder_that_does_not_exist_means_nothing_is_saved(tmp_path, monkeypatch):
+    monkeypatch.setattr(mcp_server, "MEMORY_DIR", tmp_path / "missing")
+    assert mcp_server.list_adjustments("intj") == (True, "No saved adjustments for INTJ.")
+    text = asyncio.run(mcp_server.get_prompt("mbti-intj")).messages[0].content.text
+    assert "could not be read" not in text
+
+
 def test_a_file_saved_with_a_byte_order_mark_is_read(tmp_path, monkeypatch):
     # Notepad's "UTF-8 with BOM" puts \ufeff before the heading, which then was not found
     monkeypatch.setattr(mcp_server, "MEMORY_DIR", tmp_path)

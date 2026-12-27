@@ -168,6 +168,22 @@ class UnreadableAdjustments(ValueError):
     e.g. created with sudo, or a folder with that name)."""
 
 
+def has_customized(path: Path) -> bool:
+    """Whether there is a customized-*.md file to read. True also when that cannot be told, because the
+    memory folder cannot be opened (e.g. created with sudo): read_customized then says why.
+
+    Before, path.exists() was used. Up to Python 3.13 it raises PermissionError for such a folder, so no
+    persona loaded and a server started with --persona stopped. From 3.14 on it says False, as if
+    nothing had ever been saved."""
+    try:
+        path.stat()
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    except OSError:
+        pass
+    return True
+
+
 def read_customized(path: Path) -> str:
     """The text of a customized-*.md file. Raises UnreadableAdjustments, with how to fix it, if
     it is not UTF-8. Before, the bare UnicodeDecodeError made the persona itself fail to load,
@@ -189,7 +205,7 @@ def read_customized(path: Path) -> str:
     except OSError as e:
         raise UnreadableAdjustments(
             f"{path} cannot be opened ({e.strerror or e}). Make sure it is a file your user can read and "
-            "write; until then its adjustments are not loaded or changed."
+            "write, in a folder your user can open; until then its adjustments are not loaded or changed."
         ) from None
 
 
@@ -685,7 +701,7 @@ def append_to_customized(mbti_type: str, feedback_summary: str) -> tuple[bool, s
     try:
         MEMORY_DIR.mkdir(parents=True, exist_ok=True)
         with locked(customized_file):
-            existing = read_customized(customized_file) if customized_file.exists() else ""
+            existing = read_customized(customized_file) if has_customized(customized_file) else ""
             if not existing.strip():
                 # No file yet, or an empty one (emptied by hand to clear the adjustments, or made with
                 # touch): start it from the template. Before, an empty file got only the heading and
@@ -713,7 +729,7 @@ def _read_entries(mbti_type: str):
     if not mbti_lower:
         return None, [], None, f"Unknown MBTI type: {mbti_type}. Valid types: {', '.join(MBTI_TYPES)}"
     customized_file = MEMORY_DIR / f"customized-{mbti_lower}.md"
-    if not customized_file.exists():
+    if not has_customized(customized_file):
         return [], [], customized_file, None
     try:
         lines = read_customized(customized_file).splitlines(keepends=True)
@@ -756,7 +772,7 @@ def remove_adjustment(mbti_type: str, number) -> tuple[bool, str]:
     if not mbti_lower:
         return False, f"Unknown MBTI type: {mbti_type}. Valid types: {', '.join(MBTI_TYPES)}"
     customized_file = MEMORY_DIR / f"customized-{mbti_lower}.md"
-    if not customized_file.exists():
+    if not has_customized(customized_file):
         return _remove_entry(mbti_type, number)
     # OSError also covers a lock file that cannot be created, e.g. in a folder the user cannot write
     # to. Before, that PermissionError went up uncaught, so the tool failed with a bare "[Errno 13]"
@@ -852,7 +868,7 @@ async def get_prompt(name: str, arguments: Optional[dict] = None) -> GetPromptRe
     # The user's saved adjustments for this persona, if any
     customized_file = MEMORY_DIR / f"customized-{mbti_type.lower()}.md"
     personal_adjustments = ""
-    if customized_file.exists():
+    if has_customized(customized_file):
         try:
             personal_adjustments = extract_adjustments(read_customized(customized_file))
         except UnreadableAdjustments as e:
