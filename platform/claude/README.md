@@ -71,6 +71,8 @@ Feedback about how to answer you ("too long, give me the conclusion first") is s
 - "What do you remember about how to answer me?" (Claude calls `list_adjustments`)
 - "Forget number 2" (Claude calls `remove_adjustment`)
 
+If you change your mind, just say so: the new adjustment is saved below the old one, and where the two disagree Claude follows the newer one.
+
 ## Supported MBTI types
 
 INTJ, INFP, INTP, INFJ, ISTJ, ISFJ, ISTP, ISFP, ENTJ, ENTP, ENFJ, ENFP, ESTJ, ESTP, ESFJ, ESFP

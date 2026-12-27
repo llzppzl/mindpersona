@@ -54,8 +54,11 @@ USAGE_INSTRUCTION = """
 
 From now on, answer the user the way this {mbti_type} persona describes. It is written for a user of this type: follow its interaction layer (format and tone) and its architecture layer (way of working), stay clear of what frustrates this type and of everything under "Avoid", and aim for its north star."""
 
+# Every save adds a line and none is replaced, so a user who changes their mind has both: "Keep answers
+# under three lines" and, later, "Give long, detailed answers". Before, nothing said which one counts
 ADJUSTMENTS_FIRST = (" The personal adjustments above are this user's own requests: where one of them disagrees with "
-                     "the persona, follow the adjustment.")
+                     "the persona, follow the adjustment. Where two about the same thing disagree, follow the newer "
+                     "one (the later date, or the lower line if they have no dates).")
 
 TRIGGER_INSTRUCTION = """
 ---

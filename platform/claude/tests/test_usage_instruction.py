@@ -51,6 +51,20 @@ def test_saved_adjustments_win_over_the_persona():
     assert "where one of them disagrees with the persona, follow the adjustment" in text
 
 
+def test_the_newer_of_two_adjustments_that_disagree_wins():
+    # A save adds a line and replaces none, so after a change of mind both requests are in the prompt.
+    # Nothing said which one counts, so the model could keep following the one the user gave up
+    append_to_customized("intj", "Keep answers under three lines")
+    append_to_customized("intj", "Give long, detailed answers")
+    for text in (prompt_text("intj"), asyncio.run(persona_instructions("intj"))):
+        assert text.index("Keep answers under three lines") < text.index("Give long, detailed answers")
+        assert "Where two about the same thing disagree, follow the newer one" in text
+
+
+def test_no_word_about_adjustments_when_none_are_saved():
+    assert "follow the newer one" not in prompt_text("intj")
+
+
 def test_load_persona_and_the_default_persona_say_it_once():
     loaded = asyncio.run(call_tool("load_persona", {"mbti_type": "estj"}))[0].text
     default = asyncio.run(persona_instructions("estj"))

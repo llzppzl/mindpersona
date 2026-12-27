@@ -91,6 +91,8 @@ def test_claude_md_says_how_to_use_the_persona_like_the_server():
         assert part in " ".join(steps.split()), part
     assert "disagrees with the persona, follow the adjustment" in ADJUSTMENTS_FIRST
     assert "disagrees with the persona, follow the adjustment" in steps
+    newer = "disagree, follow the newer one (the later date, or the lower line if they have no dates)"
+    assert newer in ADJUSTMENTS_FIRST and newer in steps
     assert "written for a user of that type" in steps
     assert "notes for maintainers" in steps
 
