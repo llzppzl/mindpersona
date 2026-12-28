@@ -882,6 +882,19 @@ def test_task_index_is_read():
     assert index["option analysis"] == {"intj", "intp"}
 
 
+def test_the_emotional_personas_point_to_help_when_someone_is_in_danger():
+    # The Task Index sends users who feel bad to these two. INFP gives no advice while the user is only
+    # venting and ISFP at most one step they can skip, with no exception for someone who is not safe
+    readme = (REPO / "readme.md").read_text(encoding="utf-8")
+    row = re.search(r"^\| Emotional Buffer \|.*\| ([A-Z / ]+) \|$", readme, re.MULTILINE).group(1)
+    assert row == "INFP / ISFP"
+    for t in row.lower().split(" / "):
+        text = (SKILLS / f"mbti-{t}.md").read_text(encoding="utf-8")
+        line = next((x for x in text.splitlines() if "may hurt themselves or is not safe" in x), "")
+        assert "emergency services, a crisis line" in line, t
+        assert "before every other rule here" in line, t
+
+
 def test_task_index_names_every_persona():
     # INFJ, ISFJ, ESFJ, ESTP and ESFP were in no row, so a reader picking from the README never
     # learned what they are for (load_persona's guide lists all 16)
