@@ -51,7 +51,7 @@ def test_a_save_goes_under_the_heading_instead_of_adding_another(memory, heading
     text = saved(memory)
     assert text.count("adjustments") + text.count("\u8c03\u6574") == 1
     assert text.index("No emojis") < text.index("Use tables")
-    assert append_to_customized("intj", "no emojis") == (
+    assert append_to_customized("intj", "use tables") == (
         True, "This adjustment was already saved, so it was not added again")
 
 

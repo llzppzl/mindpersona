@@ -168,7 +168,7 @@ def test_a_code_block_opened_on_the_bullet_line_ends_at_its_closing_fence(memory
     listed = list_adjustments("intj")[1].splitlines()[1:]
     assert len(listed) == 4
     assert listed[0] == "1. One" and listed[2:] == ["3. Two", "4. Three"]
-    assert append_to_customized("intj", "Two")[1].startswith("This adjustment was already saved")
+    assert append_to_customized("intj", "Three")[1].startswith("This adjustment was already saved")
     assert remove_adjustment("intj", 2)[0]
     assert saved(memory) == before + after
 

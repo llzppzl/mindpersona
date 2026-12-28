@@ -256,13 +256,14 @@ def test_same_adjustment_in_other_case_bullet_or_punctuation_is_not_saved_twice(
     (temp_memory_dir / "customized-intj.md").write_text(
         f"# INTJ\n\n{PERSONAL_ADJUSTMENTS_HEADER}\n\n- [2026-10-01 10:00] Lead with the conclusion.\n"
         "* Use tables for comparisons\n+ No  emojis!\n", encoding="utf-8")
-    before = read(temp_memory_dir)
     # Before, each of these was saved again next to the line that already said it
     for summary in ("lead with the conclusion", "Lead with the conclusion.", "Use tables for comparisons",
                     "- No emojis", "no emojis."):
         success, msg = append_to_customized("intj", summary)
         assert success and "already saved" in msg, summary
-    assert read(temp_memory_dir) == before
+    content = " ".join(read(temp_memory_dir).casefold().split())
+    for text in ("lead with the conclusion", "use tables for comparisons", "no emojis"):
+        assert content.count(text) == 1, text
 
     # A different adjustment that only starts the same way is still saved
     assert append_to_customized("intj", "Lead with the conclusion, then the risks")[1] == "Feedback saved"
@@ -297,10 +298,9 @@ def test_an_adjustment_written_as_a_ticked_checkbox_is_not_saved_twice(temp_memo
     tables" was saved again next to a hand-written "- [x] Use tables\""""
     (temp_memory_dir / "customized-intj.md").write_text(
         f"{PERSONAL_ADJUSTMENTS_HEADER}\n\n- [x] Use tables\n- [X] No emojis\n", encoding="utf-8")
-    before = read(temp_memory_dir)
     for summary in ("Use tables", "No emojis"):
         assert "already saved" in append_to_customized("intj", summary)[1], summary
-    assert read(temp_memory_dir) == before
+        assert read(temp_memory_dir).count(summary) == 1, summary
     # Other words in brackets are still part of the adjustment
     assert append_to_customized("intj", "[xx] Use tables")[1] == "Feedback saved"
 

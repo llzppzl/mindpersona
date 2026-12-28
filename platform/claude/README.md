@@ -71,7 +71,7 @@ Feedback about how to answer you ("too long, give me the conclusion first") is s
 - "What do you remember about how to answer me?" (Claude calls `list_adjustments`)
 - "Forget number 2" (Claude calls `remove_adjustment`)
 
-If you change your mind, just say so: the new adjustment is saved below the old one, and where the two disagree Claude follows the newer one.
+If you change your mind, just say so: the new adjustment is saved below the old one, and where the two disagree Claude follows the newer one. If you go back to the old one, it is moved below with the current time, so it counts again.
 
 ## Supported MBTI types
 
