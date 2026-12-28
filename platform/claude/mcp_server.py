@@ -60,12 +60,15 @@ ADJUSTMENTS_FIRST = (" The personal adjustments above are this user's own reques
                      "the persona, follow the adjustment. Where two about the same thing disagree, follow the newer "
                      "one (the later date, or the lower line if they have no dates).")
 
+# A persona stays in the conversation after the user switches to another one. Before, nothing said that
+# the first was over, so the model had two personas, with the saved adjustments of both, each saying to
+# answer that way "from now on"
 TRIGGER_INSTRUCTION = """
 ---
 
 ## Saving feedback (important)
 
-The current MBTI persona is: {mbti_type}
+The current MBTI persona is: {mbti_type}. It replaces any other persona in this conversation: stop following that one and its saved adjustments.
 
 When the user asks for a lasting change in how you answer them (tone, length, format, level of detail, way of working), for example "too long", "stop apologizing", "use tables", "be gentler":
 

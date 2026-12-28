@@ -65,6 +65,20 @@ def test_no_word_about_adjustments_when_none_are_saved():
     assert "follow the newer one" not in prompt_text("intj")
 
 
+def test_a_persona_replaces_the_one_loaded_before_it():
+    # After a switch the first persona and its saved adjustments are still in the conversation, each
+    # saying to answer that way from now on. Nothing said that the first one was over
+    replaces = "It replaces any other persona in this conversation: stop following that one and its saved adjustments."
+    loaded = asyncio.run(call_tool("load_persona", {"mbti_type": "infp"}))[0].text
+    for text in (prompt_text("infp"), loaded):
+        assert f"The current MBTI persona is: infp. {replaces}" in text
+    # The default persona is there from the start, so it has nothing to replace, and must not claim to
+    # replace one the user picks later
+    assert replaces not in asyncio.run(persona_instructions("infp"))
+    claude_md = (Path(__file__).resolve().parents[3] / "CLAUDE.md").read_text(encoding="utf-8")
+    assert "stop following the old one and its adjustments" in claude_md
+
+
 def test_load_persona_and_the_default_persona_say_it_once():
     loaded = asyncio.run(call_tool("load_persona", {"mbti_type": "estj"}))[0].text
     default = asyncio.run(persona_instructions("estj"))
