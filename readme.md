@@ -152,7 +152,7 @@ Open [`platform/semantic-kernel/<type>/skprompt.txt`](./platform/semantic-kernel
 
 ### Not sure which type to pick?
 
-Use the Task Index above, or describe your task and ask: "Which MBTI persona fits this: I have to make a big decision with little time?"
+If a test gave you a type with `-A` or `-T` after it, such as INTJ-T, use the four letters: INTJ. Otherwise use the Task Index above, or describe your task and ask: "Which MBTI persona fits this: I have to make a big decision with little time?"
 
 ---
 

@@ -6,7 +6,7 @@ This repo adapts an AI assistant's tone and way of working to an MBTI type. When
 
 No persona is active until the user picks one. Until then, answer normally.
 
-The user picks one by typing the type (e.g. `intj`) or asking for it ("use ESTJ to plan my week"). Then:
+The user picks one by typing the type (e.g. `intj`) or asking for it ("use ESTJ to plan my week"). A type with `-A` or `-T` after it, as the 16personalities test gives it (`INTJ-T`), is the same persona as without it. Then:
 
 1. Read `skills/mbti-<type>.md`: the persona. It is written for a user of that type: what they need and what frustrates them about AI. Its `<!-- ... -->` lines are notes for maintainers, not part of the persona.
 2. Read `memory/customized-<type>.md` if it exists: the user's own adjustments for that persona.

@@ -37,6 +37,17 @@ def test_persona_from_argument_or_environment():
     assert startup_persona(["--persona", "entj"], {"MINDPERSONA_PERSONA": "infp"}) == "entj"
 
 
+def test_a_type_as_16personalities_gives_it_is_known():
+    # The test most users take gives "INTJ-A" or "INTJ-T". `--persona INTJ-T` stopped the server, and
+    # Claude Code only showed that it failed to connect
+    for value in ("INTJ-T", "intj-a", " Intj T "):
+        assert startup_persona(["--persona", value], {}) == "intj"
+        assert startup_persona([], {"MINDPERSONA_PERSONA": value}) == "intj"
+    for value in ("intj-x", "intj-", "intj-tt", "abcd-t", "../intj-t"):
+        with pytest.raises(SystemExit):
+            startup_persona(["--persona", value], {})
+
+
 def test_version_prints_mindpersona_mcp_and_python_versions():
     # A bug report needs the versions the server really runs with; the issue template asked for
     # `pip show mcp`, which reads the first pip on the PATH, not the server's virtualenv

@@ -284,8 +284,12 @@ def unemphasize(text: str) -> str:
 
 
 def normalize_mbti_type(mbti_type: str) -> Optional[str]:
-    """The lowercase MBTI type, or None if it is not one of the 16 (this also blocks paths like ../)"""
-    t = (mbti_type or "").strip().lower()
+    """The lowercase MBTI type, or None if it is not one of the 16 (this also blocks paths like ../).
+
+    "INTJ-A" and "INTJ-T" (assertive or turbulent), as the 16personalities test gives a type, are INTJ.
+    Before, they were unknown, so `--persona INTJ-T` stopped the server and Claude Code showed only that
+    it failed to connect."""
+    t = re.sub(r"^([a-z]{4})[- ][at]$", r"\1", (mbti_type or "").strip().lower())
     return t if t in MBTI_TYPES else None
 
 
@@ -1144,10 +1148,6 @@ def build_server(server_cls=Server):
 server = build_server()
 
 
-STARTUP_TYPES = ["intj", "intp", "infj", "infp", "istj", "isfj", "istp", "isfp",
-                 "entj", "entp", "enfj", "enfp", "estj", "esfj", "estp", "esfp"]
-
-
 UVX_COMMAND = "uvx --from git+https://github.com/llzppzl/mindpersona mindpersona"
 
 
@@ -1223,11 +1223,11 @@ def startup_persona(argv: list[str], environ: dict) -> Optional[str]:
     persona = parser.parse_args(argv).persona
     if persona is None:
         return None
-    persona = persona.strip().lower()
-    if persona not in STARTUP_TYPES:
+    mbti_lower = normalize_mbti_type(persona)
+    if not mbti_lower:
         raise SystemExit(f"Unknown persona {persona!r} for --persona or MINDPERSONA_PERSONA. "
-                         f"Use one of: {', '.join(STARTUP_TYPES)}")
-    return persona
+                         f"Use one of: {', '.join(MBTI_TYPES)}")
+    return mbti_lower
 
 
 # Claude Code cuts longer server instructions: at 4,096 characters since 2.1.296, at 2,048 before that
