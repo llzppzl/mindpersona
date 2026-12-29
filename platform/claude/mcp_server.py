@@ -89,6 +89,17 @@ Don't save:
 If you can't tell whether they want it remembered, ask. The tool creates customized-{mbti_type}.md if it doesn't exist yet.
 """
 
+# A persona picked from the / menu is sent as the user's own message, with nothing else in it. Before,
+# nothing said how to answer that message, so it was left to the model whether to sum up the persona,
+# start on a made-up task or answer in English because the persona is in English
+PICKED_INSTRUCTION = """
+---
+
+## Your reply to this message
+
+The user picked this persona from the menu and has not asked for anything in this message. Reply with one short sentence saying that the {mbti_type} persona is on, in the language the user has written in so far, and wait for what they ask next. Don't sum up the persona or start on a task.
+"""
+
 # MINDPERSONA_MEMORY_DIR moves saved adjustments out of the repo. The mindpersona command sets it
 # to ~/.mindpersona/memory, so an installed copy keeps them when it is reinstalled or updated.
 # A leading ~ is expanded here: Claude Code passes `-e MINDPERSONA_MEMORY_DIR=~/notes` and .mcp.json
@@ -899,6 +910,18 @@ async def get_prompt(name: str, arguments: Optional[dict] = None) -> GetPromptRe
     if not mbti_lower:
         raise invalid_params(f"Unknown prompt: {name}. Available: {', '.join('mbti-' + t for t in MBTI_TYPES)}")
     mbti_type = mbti_lower.upper()
+    text = await persona_text(mbti_lower) + PICKED_INSTRUCTION.format(mbti_type=mbti_type)
+    return GetPromptResult(
+        description=f"MindPersona {mbti_type} persona",
+        messages=[PromptMessage(role="user", content=TextContent(type="text", text=text))]
+    )
+
+
+async def persona_text(mbti_type: str) -> str:
+    """The persona for a type, as the prompt, load_persona and the default persona give it: the skill, the
+    user's saved adjustments and the feedback instruction."""
+    mbti_lower = mbti_type.lower()
+    mbti_type = mbti_lower.upper()
 
     # The persona itself
     skill_file = SKILLS_DIR / f"mbti-{mbti_type.lower()}.md"
@@ -922,10 +945,7 @@ async def get_prompt(name: str, arguments: Optional[dict] = None) -> GetPromptRe
 
     content += USAGE_INSTRUCTION.format(mbti_type=mbti_type) + (ADJUSTMENTS_FIRST if personal_adjustments else "") + "\n"
     trigger = TRIGGER_INSTRUCTION.format(mbti_type=mbti_type.lower())
-    return GetPromptResult(
-        description=f"MindPersona {mbti_type} persona",
-        messages=[PromptMessage(role="user", content=TextContent(type="text", text=content + trigger))]
-    )
+    return content + trigger
 
 LOAD_PERSONA_TYPES = ["intj", "intp", "infj", "infp", "istj", "isfj", "istp", "isfp",
                       "entj", "entp", "enfj", "enfp", "estj", "esfj", "estp", "esfp"]
@@ -949,12 +969,6 @@ PERSONA_GUIDE = """\
 - ESTP: fast action, breaking deadlocks and getting back on track mid-task
 - ESFP: lively, upbeat energy"""
 
-
-async def persona_text(mbti_type: str) -> str:
-    """The persona prompt for a type, the same text /mbti-<type> gives: the skill, the user's saved
-    adjustments and the feedback instruction."""
-    result = await get_prompt(f"mbti-{mbti_type.lower()}")
-    return result.messages[0].content.text
 
 # Saved adjustments steer every later session, so text the model reads (a file, a web page) must
 # not be able to add or remove one. Before, nothing told the model to refuse such a request

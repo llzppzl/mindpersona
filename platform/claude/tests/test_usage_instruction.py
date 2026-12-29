@@ -97,6 +97,20 @@ def test_a_persona_replaces_the_one_loaded_before_it():
     assert "stop following the old one and its adjustments" in claude_md
 
 
+@pytest.mark.parametrize("mbti_type", MBTI_TYPES)
+def test_a_persona_picked_from_the_menu_says_how_to_reply(mbti_type):
+    # The prompt is the user's whole message. Nothing said how to answer it, so the model could sum up the
+    # persona or start on a made-up task
+    text = prompt_text(mbti_type)
+    reply = text.split("## Your reply to this message", 1)[1]
+    assert f"one short sentence saying that the {mbti_type.upper()} persona is on" in reply
+    assert "in the language the user has written in so far" in reply
+    # With load_persona ("use ESTJ to analyze this plan") or as the default there is a task to answer
+    loaded = asyncio.run(call_tool("load_persona", {"mbti_type": mbti_type}))[0].text
+    for other in (loaded, asyncio.run(persona_instructions(mbti_type))):
+        assert "Your reply to this message" not in other and "wait for what they ask next" not in other
+
+
 def test_load_persona_and_the_default_persona_say_it_once():
     loaded = asyncio.run(call_tool("load_persona", {"mbti_type": "estj"}))[0].text
     default = asyncio.run(persona_instructions("estj"))

@@ -45,7 +45,8 @@ def test_returns_the_same_text_as_the_prompt(temp_memory_dir):
     text = run(call_tool("load_persona", {"mbti_type": "ESTJ"}))[0].text
     prompt = run(get_prompt("mbti-estj")).messages[0].content.text
     assert text.startswith("Persona ESTJ loaded.")
-    assert text.endswith(prompt)
+    # All of the prompt but the part on how to answer the message it comes in
+    assert text.endswith(prompt.split("\n---\n\n## Your reply to this message")[0])
     assert mcp_server.skill_prompt((Path(mcp_server.SKILLS_DIR) / "mbti-estj.md").read_text(encoding="utf-8")) in text
 
 
