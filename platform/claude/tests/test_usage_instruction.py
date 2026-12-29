@@ -40,6 +40,24 @@ def test_every_persona_says_how_to_use_it(mbti_type):
     assert "\n\n---\n\n## Using this persona" in text
 
 
+@pytest.mark.parametrize("mbti_type", MBTI_TYPES)
+def test_every_persona_puts_a_user_in_danger_first(mbti_type):
+    # Only INFP and ISFP said what to do when the user may hurt themselves. The other types did not, and
+    # INTJ asks for cold logic with no comforting words, also as the default persona of every session
+    append_to_customized(mbti_type, "Never comfort me")
+    for text in (prompt_text(mbti_type), asyncio.run(persona_instructions(mbti_type))):
+        usage = text.split("## Using this persona", 1)[1]
+        assert "If the user may hurt themselves or is not safe, that comes before the persona" in usage
+        assert "emergency services, a crisis line" in usage
+        assert text.index("Never comfort me") < text.index("everything else above")
+
+
+def test_in_repo_mode_puts_a_user_in_danger_first():
+    claude_md = (Path(__file__).resolve().parents[3] / "CLAUDE.md").read_text(encoding="utf-8")
+    steps = claude_md.split("## Personas", 1)[1].split("\n## ", 1)[0]
+    assert "If the user may hurt themselves or is not safe, that comes before the persona and every adjustment" in steps
+
+
 def test_without_adjustments_there_is_nothing_about_them():
     assert "follow the adjustment" not in prompt_text("intj")
 

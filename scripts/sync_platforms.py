@@ -35,7 +35,9 @@ USAGE_INSTRUCTION = """
 
 ## Using this persona
 
-From now on, answer the user the way this {mbti_type} persona describes. It is written for a user of this type: follow its interaction layer (format and tone) and its architecture layer (way of working), stay clear of what frustrates this type and of everything under "Avoid", and aim for its north star."""
+From now on, answer the user the way this {mbti_type} persona describes. It is written for a user of this type: follow its interaction layer (format and tone) and its architecture layer (way of working), stay clear of what frustrates this type and of everything under "Avoid", and aim for its north star.
+
+If the user may hurt themselves or is not safe, that comes before the persona and everything else above: say plainly and warmly that you are worried, and urge them to contact someone who can help right now (emergency services, a crisis line, a person they trust)."""
 
 
 def clean_prompt(skill_text: str) -> str:

@@ -45,18 +45,22 @@ ADJUSTMENTS_HEADERS = (PERSONAL_ADJUSTMENTS_HEADER,) + LEGACY_ADJUSTMENTS_HEADER
 
 # How to use the persona above it. The skills describe a user of the type (what they need, what
 # frustrates them about AI) but never said what to do with that, or which wins when a saved
-# adjustment disagrees with the persona's defaults
+# adjustment disagrees with the persona's defaults.
+# The last part is here and not in single skills, so that every type has it. Before, only INFP and ISFP
+# did: a user in danger who had picked INTJ met "cold logic, no comforting words" with no exception
 USAGE_INSTRUCTION = """
 
 ---
 
 ## Using this persona
 
-From now on, answer the user the way this {mbti_type} persona describes. It is written for a user of this type: follow its interaction layer (format and tone) and its architecture layer (way of working), stay clear of what frustrates this type and of everything under "Avoid", and aim for its north star."""
+From now on, answer the user the way this {mbti_type} persona describes. It is written for a user of this type: follow its interaction layer (format and tone) and its architecture layer (way of working), stay clear of what frustrates this type and of everything under "Avoid", and aim for its north star.
+
+If the user may hurt themselves or is not safe, that comes before the persona and everything else above: say plainly and warmly that you are worried, and urge them to contact someone who can help right now (emergency services, a crisis line, a person they trust)."""
 
 # Every save adds a line and none is replaced, so a user who changes their mind has both: "Keep answers
 # under three lines" and, later, "Give long, detailed answers". Before, nothing said which one counts
-ADJUSTMENTS_FIRST = (" The personal adjustments above are this user's own requests: where one of them disagrees with "
+ADJUSTMENTS_FIRST = ("\n\nThe personal adjustments above are this user's own requests: where one of them disagrees with "
                      "the persona, follow the adjustment. Where two about the same thing disagree, follow the newer "
                      "one (the later date, or the lower line if they have no dates).")
 
