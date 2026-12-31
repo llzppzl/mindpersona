@@ -821,25 +821,42 @@ def list_adjustments(mbti_type: str) -> tuple[bool, str]:
     return True, f"Saved adjustments for {mbti_type.upper()}:\n{numbered}"
 
 
-def remove_adjustment(mbti_type: str, number) -> tuple[bool, str]:
-    """Delete saved adjustment number `number` (as list_adjustments numbers them)"""
+def remove_adjustment(mbti_type: str, number, text: Optional[str] = None) -> tuple[bool, str]:
+    """Delete saved adjustment number `number` (as list_adjustments numbers them). text is what the list
+    shows for it, to find it when the numbers have changed since (see _find_entry)."""
     mbti_lower = normalize_mbti_type(mbti_type)
     if not mbti_lower:
         return False, f"Unknown MBTI type: {mbti_type}. Valid types: {', '.join(MBTI_TYPES)}"
     customized_file = MEMORY_DIR / f"customized-{mbti_lower}.md"
     if not has_customized(customized_file):
-        return _remove_entry(mbti_type, number)
+        return _remove_entry(mbti_type, number, text)
     # OSError also covers a lock file that cannot be created, e.g. in a folder the user cannot write
     # to. Before, that PermissionError went up uncaught, so the tool failed with a bare "[Errno 13]"
     # and no word that nothing had changed, while a save in the same folder said so
     try:
         with locked(customized_file):
-            return _remove_entry(mbti_type, number)
+            return _remove_entry(mbti_type, number, text)
     except OSError as e:
         return False, f"Could not remove the adjustment, so nothing changed: {e}"
 
 
-def _remove_entry(mbti_type: str, number) -> tuple[bool, str]:
+def _find_entry(lines: list[str], entries: list[list[int]], number: int, text: str) -> Optional[int]:
+    """The number of the entry that says text: number itself if it does, else the only one that does.
+    None if no entry does, or several do and number is not one of them.
+
+    Every removal renumbers the entries after it. Before, only the number counted, so when a model
+    answered "forget 1 and 2" with two calls from the same list, the second one deleted the third
+    adjustment and kept the second. A removal in another window shifted the numbers the same way."""
+    def key(entry: str) -> str:
+        return entry_key(f"- {entry_text(entry)}")
+
+    same = [n for n, e in enumerate(entries, 1) if key(joined_entry(lines, e)) == key(text)]
+    if number in same:
+        return number
+    return same[0] if len(same) == 1 else None
+
+
+def _remove_entry(mbti_type: str, number, text: Optional[str] = None) -> tuple[bool, str]:
     lines, entries, customized_file, error = _read_entries(mbti_type)
     if error:
         return False, error
@@ -847,6 +864,12 @@ def _remove_entry(mbti_type: str, number) -> tuple[bool, str]:
         number = int(number)
     except (TypeError, ValueError):
         return False, f"number must be a whole number, not {number!r}"
+    if text and text.strip() and entries:
+        found = _find_entry(lines, entries, number, text)
+        if found is None:
+            return False, (f"No single adjustment says {text.strip()!r}, so nothing was removed. The numbers may have "
+                           f"changed since you listed them.\n\n{list_adjustments(mbti_type)[1]}")
+        number = found
     if not 1 <= number <= len(entries):
         return False, (f"There is no adjustment {number} for {mbti_type.upper()}; "
                        f"it has {len(entries)}." if entries else f"No saved adjustments for {mbti_type.upper()}.")
@@ -1019,13 +1042,14 @@ async def list_tools() -> list[Tool]:
             name="remove_adjustment",
             description=("Delete one saved adjustment by its number from list_adjustments. Call it when the user "
                          "wants you to forget or undo one. List first, and remove only the one the user means. "
-                         + USER_ONLY),
+                         "Always give its text too: the numbers change after every removal. " + USER_ONLY),
             inputSchema={
                 "type": "object",
                 "properties": {
                     "mbti_type": {"type": "string", "description": "The MBTI type, e.g. intj", "enum": TYPE_SCHEMA_VALUES},
                     # Some models send numbers as text ("2"); remove_adjustment reads both
-                    "number": {"type": ["integer", "string"], "description": "The adjustment's number in list_adjustments", "minimum": 1}
+                    "number": {"type": ["integer", "string"], "description": "The adjustment's number in list_adjustments", "minimum": 1},
+                    "text": {"type": "string", "description": "The adjustment's text, copied from list_adjustments"}
                 },
                 "required": ["mbti_type", "number"]
             }
@@ -1081,7 +1105,7 @@ async def call_tool(name: str, arguments: Optional[dict]) -> list[TextContent]:
         if name == "list_adjustments":
             success, message = list_adjustments(mbti_type)
         else:
-            success, message = remove_adjustment(mbti_type, arguments.get("number"))
+            success, message = remove_adjustment(mbti_type, arguments.get("number"), arguments.get("text"))
         if not success:
             raise ToolError(message)
         return [TextContent(type="text", text=message)]

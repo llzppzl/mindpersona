@@ -255,3 +255,50 @@ def test_a_line_that_starts_with_bold_or_italics_keeps_its_first_star(memory):
     for summary in ("**Bold** the verdict", "*Never* use emojis"):
         assert append_to_customized("intj", summary) == (True, mcp_server.SAVED_AS_NEWEST)
     assert len(list_adjustments("intj")[1].splitlines()) == 5
+
+
+def remove(number, text=None):
+    arguments = {"mbti_type": "intj", "number": number, **({"text": text} if text is not None else {})}
+    return asyncio.run(mcp_server.call_tool("remove_adjustment", arguments))[0].text
+
+
+def test_two_removals_from_one_list_delete_the_two_the_user_named(memory):
+    # "Forget 1 and 2" as two calls from the same list: after the first, "third" was number 2, so it was
+    # deleted, and "second" was kept
+    for summary in ("first", "second", "third"):
+        append_to_customized("intj", summary)
+    listed = [line.split(". ", 1)[1] for line in list_adjustments("intj")[1].splitlines()[1:]]
+    assert "] first" in remove(1, listed[0]).splitlines()[0]
+    assert "] second" in remove(2, listed[1]).splitlines()[0]
+    left = list_adjustments("intj")[1].splitlines()[1:]
+    assert len(left) == 1 and left[0].endswith("] third")
+
+
+def test_a_removal_whose_text_is_not_there_changes_nothing_and_shows_the_list(memory):
+    for summary in ("first", "second"):
+        append_to_customized("intj", summary)
+    before = (memory / "customized-intj.md").read_text(encoding="utf-8")
+    with pytest.raises(mcp_server.ToolError) as e:
+        remove(1, "something else")
+    assert "nothing was removed" in str(e.value) and "] first" in str(e.value) and "] second" in str(e.value)
+    assert (memory / "customized-intj.md").read_text(encoding="utf-8") == before
+
+
+def test_the_number_picks_between_two_adjustments_with_the_same_text(memory):
+    path = memory / "customized-intj.md"
+    path.write_text(f"{mcp_server.PERSONAL_ADJUSTMENTS_HEADER}\n\n- Use tables\n- Be brief\n\n### Code reviews\n\n"
+                    "- Use tables\n", encoding="utf-8")
+    before = path.read_text(encoding="utf-8")
+    # Neither of the two is number 2, so it is not clear which one is meant
+    with pytest.raises(mcp_server.ToolError):
+        remove(2, "Use tables")
+    assert path.read_text(encoding="utf-8") == before
+    assert remove(3, "3. Use tables").startswith("Removed: Use tables")
+    assert path.read_text(encoding="utf-8").index("- Use tables") < path.read_text(encoding="utf-8").index("- Be brief")
+
+
+def test_the_model_is_told_to_send_the_text():
+    tool = next(t for t in asyncio.run(mcp_server.list_tools()) if t.name == "remove_adjustment")
+    assert "Always give its text too" in tool.description
+    schema = tool.model_dump(by_alias=True)["inputSchema"]
+    assert schema["properties"]["text"]["type"] == "string" and "text" not in schema["required"]
