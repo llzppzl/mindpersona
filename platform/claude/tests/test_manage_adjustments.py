@@ -239,3 +239,19 @@ def test_list_says_why_text_without_the_heading_is_not_loaded(memory, text):
 def test_list_gives_no_heading_note_when_nothing_is_missed(memory, text):
     (memory / "customized-intj.md").write_text(text, encoding="utf-8")
     assert list_adjustments("intj") == (True, "No saved adjustments for INTJ.")
+
+
+def test_a_line_that_starts_with_bold_or_italics_keeps_its_first_star(memory):
+    # Its first "*" was taken for a bullet: the line was listed as "*Bold** the verdict", and saving the
+    # same adjustment again added a second line
+    path = memory / "customized-intj.md"
+    path.write_text(f"{mcp_server.PERSONAL_ADJUSTMENTS_HEADER}\n\n**Bold** the verdict\n\n*Never* use emojis\n\n"
+                    "* Lead with the answer\n  **except** in reviews\n\n**Use tables**\n", encoding="utf-8")
+    assert list_adjustments("intj")[1].splitlines()[1:] == [
+        "1. **Bold** the verdict", "2. *Never* use emojis", "3. Lead with the answer **except** in reviews",
+        "4. **Use tables**"]
+    ok, message = append_to_customized("intj", "Use tables")
+    assert ok and message == mcp_server.ALREADY_SAVED
+    for summary in ("**Bold** the verdict", "*Never* use emojis"):
+        assert append_to_customized("intj", summary) == (True, mcp_server.SAVED_AS_NEWEST)
+    assert len(list_adjustments("intj")[1].splitlines()) == 5

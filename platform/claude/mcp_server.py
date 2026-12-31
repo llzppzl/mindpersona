@@ -251,8 +251,10 @@ MBTI_TYPES = ["intj", "intp", "infj", "infp", "istj", "isfj", "istp", "isfp",
 TYPE_SCHEMA_VALUES = MBTI_TYPES + [t.upper() for t in MBTI_TYPES]
 MAX_SUMMARY_CHARS = 300
 # The list marker that starts a saved line: a bullet ("- ", "* ", "+ ") or, in a list written by
-# hand, a number ("1. ", "2) ")
-LIST_MARKER = r"(?:[-*+]\s*|\d+[.)]\s+)"
+# hand, a number ("1. ", "2) "). A "*" needs a space after it: without one it starts bold or italics.
+# Before, "**Use tables**" on a line without a bullet was listed as "*Use tables**", and saving "Use
+# tables" added it a second time
+LIST_MARKER = r"(?:[-+]\s*|\*\s+|\d+[.)]\s+)"
 # Prefix of a saved entry: "- [2026-04-15 12:34] ", a hand-written "- （2026-04-04）", or a checkbox,
 # empty "- [ ] " or ticked "- [x] " (before, a ticked one was not skipped, so "Use tables" was saved
 # again next to a hand-written "- [x] Use tables"). Only a time (starting with a digit) is skipped: before, any bracketed words were,
