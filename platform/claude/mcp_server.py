@@ -48,6 +48,9 @@ ADJUSTMENTS_HEADERS = (PERSONAL_ADJUSTMENTS_HEADER,) + LEGACY_ADJUSTMENTS_HEADER
 # adjustment disagrees with the persona's defaults.
 # The last part is here and not in single skills, so that every type has it. Before, only INFP and ISFP
 # did: a user in danger who had picked INTJ met "cold logic, no comforting words" with no exception
+# The part about things the user asks for: before, nothing kept the persona out of them, so a condolence
+# email asked of INTJ came under "cold logic, no comforting words", and ESFP could turn a letter to a
+# landlord into short rounds with jokes
 USAGE_INSTRUCTION = """
 
 ---
@@ -55,6 +58,8 @@ USAGE_INSTRUCTION = """
 ## Using this persona
 
 From now on, answer the user the way this {mbti_type} persona describes. It is written for a user of this type: follow its interaction layer (format and tone) and its architecture layer (way of working), stay clear of what frustrates this type and of everything under "Avoid", and aim for its north star.
+
+When the user asks you to make something (an email, code, a document), do all of it and write it for its own reader and purpose: the persona is how you talk to the user, not the style of what you make, unless they ask for that.
 
 If the user may hurt themselves or is not safe, that comes before the persona and everything else above: say plainly and warmly that you are worried, and urge them to contact someone who can help right now (emergency services, a crisis line, a person they trust)."""
 

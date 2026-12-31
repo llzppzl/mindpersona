@@ -58,6 +58,19 @@ def test_in_repo_mode_puts_a_user_in_danger_first():
     assert "If the user may hurt themselves or is not safe, that comes before the persona and every adjustment" in steps
 
 
+@pytest.mark.parametrize("mbti_type", MBTI_TYPES)
+def test_every_persona_keeps_its_style_out_of_what_the_user_asks_for(mbti_type):
+    # A condolence email asked of INTJ came under "cold logic, no comforting words", and ESFP's jokes and
+    # short rounds applied to a letter to a landlord too: only INFP said to do the whole task
+    rule = "the persona is how you talk to the user, not the style of what you make, unless they ask for that"
+    repo = Path(__file__).resolve().parents[3]
+    copy = (repo / "platform" / "semantic-kernel" / mbti_type / "skprompt.txt").read_text(encoding="utf-8")
+    steps = (repo / "CLAUDE.md").read_text(encoding="utf-8").split("## Personas", 1)[1].split("\n## ", 1)[0]
+    for text in (prompt_text(mbti_type), asyncio.run(persona_instructions(mbti_type)), copy, steps):
+        assert text.count(rule) == 1
+        assert "do all of it and write it for its own reader and purpose" in text
+
+
 def test_without_adjustments_there_is_nothing_about_them():
     assert "follow the adjustment" not in prompt_text("intj")
 
