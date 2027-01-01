@@ -131,6 +131,7 @@ This needs Python 3.10 or newer (check with `python3 --version`; the python3 tha
 | "Too long, just give me the conclusion" while a persona is on | Claude saves this as a lasting preference for that persona |
 | "What do you remember about how to answer me?" | Claude lists the saved preferences, numbered |
 | "Forget number 2" | Claude removes that preference |
+| "Stop using the persona" | Claude answers normally again for the rest of the chat; your saved preferences are kept |
 
 Saved preferences live in `memory/customized-<type>.md` in your clone. They stay on your machine (the folder is git-ignored) and load with the persona from then on. More setup details and troubleshooting: [platform/claude/README.md](./platform/claude/README.md).
 

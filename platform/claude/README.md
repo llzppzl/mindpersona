@@ -67,6 +67,8 @@ Or just ask in plain words, and Claude loads the persona with the `load_persona`
 - "Switch to infp"
 - "Which persona fits this task? Pick one for me"
 
+To turn the persona off for the rest of the conversation, say so: "Stop using the persona" or "Answer normally again". Your saved adjustments are kept for the next time you load it.
+
 Feedback about how to answer you ("too long, give me the conclusion first") is saved and loads with the persona from then on. To see or undo it, just ask:
 - "What do you remember about how to answer me?" (Claude calls `list_adjustments`)
 - "Forget number 2" (Claude calls `remove_adjustment`)

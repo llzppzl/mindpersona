@@ -110,6 +110,23 @@ def test_a_persona_replaces_the_one_loaded_before_it():
     assert "stop following the old one and its adjustments" in claude_md
 
 
+def test_the_user_can_turn_a_persona_off():
+    # A persona held "from now on" and nothing said how it ends, so "stop being intj" could be saved as a
+    # lasting adjustment, which then worked against the persona every time it was loaded
+    loaded = asyncio.run(call_tool("load_persona", {"mbti_type": "intj"}))[0].text
+    for text in (prompt_text("intj"), loaded):
+        feedback = text.split("## Saving feedback", 1)[1]
+        assert 'asks to turn the persona off ("stop being intj", "answer normally again"), stop following it' in feedback
+        assert "a request to turn the persona off or switch to another one" in feedback.split("Don't save:", 1)[1]
+    assert "unless they ask for another persona or none." in asyncio.run(persona_instructions("intj"))
+    repo = Path(__file__).resolve().parents[3]
+    claude_md = (repo / "CLAUDE.md").read_text(encoding="utf-8")
+    assert "When they ask to turn the persona off" in claude_md.split("## Saving feedback", 1)[0]
+    assert "a request to turn the persona off or switch to another one" in claude_md.split("## Saving feedback", 1)[1]
+    for readme in ("readme.md", "platform/claude/README.md"):
+        assert '"Stop using the persona"' in (repo / readme).read_text(encoding="utf-8")
+
+
 @pytest.mark.parametrize("mbti_type", MBTI_TYPES)
 def test_a_persona_picked_from_the_menu_says_how_to_reply(mbti_type):
     # The prompt is the user's whole message. Nothing said how to answer it, so the model could sum up the
