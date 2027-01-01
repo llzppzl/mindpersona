@@ -8,6 +8,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -78,3 +79,27 @@ def test_api_readme_adds_the_same_usage_text():
     code = readme[readme.index("```python"):]
     assert mcp_server.USAGE_INSTRUCTION.strip() in code
     assert "USAGE.format(" in code
+
+
+def test_api_readme_puts_adjustments_above_the_safety_rule(monkeypatch):
+    # The guide added them after the usage text, with "where one disagrees with the persona, follow it". The
+    # rule about a user in danger comes before "everything else above", so "Never comfort me" was not under it
+    # PyYAML is not a dependency here, so the index is read with a stand-in
+    def safe_load(text):
+        return {"prompts": [{"id": i, "file": f} for i, f in
+                            re.findall(r'^  - id: "([^"]+)"\n(?:    .*\n)*?    file: "([^"]+)"$', text, re.MULTILINE)]}
+
+    monkeypatch.setitem(sys.modules, "yaml", SimpleNamespace(safe_load=safe_load))
+    monkeypatch.chdir(REPO)
+    readme = (REPO / "platform" / "api" / "README.md").read_text(encoding="utf-8")
+    blocks = re.findall(r"```python\n(.*?)```", readme, re.DOTALL)
+    assert len(blocks) == 2
+    names = {}
+    for block in blocks:
+        exec(block, names)
+    assert "- Lead with the conclusion.\n- Use tables for comparisons." in names["system_prompt"]
+
+    text = names["persona_prompt"]("mbti-intj", ["Never comfort me"])
+    assert text.index("- North star:") < text.index("Never comfort me") < text.index("comes before the persona and everything else above")
+    assert "follow the adjustment" in text
+    assert "personal adjustments" not in names["persona_prompt"]("mbti-intj")
