@@ -31,6 +31,20 @@ def test_the_persona_still_loads_and_says_why_adjustments_are_missing(memory):
     assert loaded.startswith("Persona INTJ loaded.")
 
 
+def test_a_persona_picked_from_the_menu_reports_it_in_the_reply(memory):
+    # The persona said to tell the user, but the end of the message asked for one short sentence that the
+    # persona is on, and nothing else, so the user could go on without their adjustments and not hear why
+    def reply(mbti):
+        text = asyncio.run(mcp_server.get_prompt(f"mbti-{mbti}")).messages[0].content.text
+        return text.split("## Your reply to this message", 1)[1]
+
+    assert "one more sentence: their saved adjustments could not be read" in reply("intj")
+    # Not when there is nothing to report: no file, or one that can be read
+    assert "could not be read" not in reply("infp")
+    assert mcp_server.append_to_customized("infp", "Say when a file could not be read")[0]
+    assert "could not be read" not in reply("infp")
+
+
 def test_the_default_persona_still_starts(memory):
     # --persona intj: the server used to stop at startup, so Claude Code showed "Failed to connect"
     assert "# INTJ" in asyncio.run(mcp_server.persona_instructions("intj"))

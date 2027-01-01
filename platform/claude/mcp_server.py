@@ -109,6 +109,14 @@ PICKED_INSTRUCTION = """
 The user picked this persona from the menu and has not asked for anything in this message. Reply with one short sentence saying that the {mbti_type} persona is on, in the language the user has written in so far, and wait for what they ask next. Don't sum up the persona or start on a task.
 """
 
+# Added to PICKED_INSTRUCTION when the saved adjustments could not be read. Before, the persona said to
+# tell the user so, and then the end of the same message asked for one short sentence that the persona is
+# on, and nothing else: the user could go on without their adjustments and never hear why
+PICKED_UNREADABLE = """
+Then add one more sentence: their saved adjustments could not be read, so they are not applied, and how to fix that (the reason is under "Your personal adjustments" above).
+"""
+UNREADABLE_NOTE = "(The user's saved adjustments could not be read, so they are not applied. Tell the user: "
+
 # MINDPERSONA_MEMORY_DIR moves saved adjustments out of the repo. The mindpersona command sets it
 # to ~/.mindpersona/memory, so an installed copy keeps them when it is reinstalled or updated.
 # A leading ~ is expanded here: Claude Code passes `-e MINDPERSONA_MEMORY_DIR=~/notes` and .mcp.json
@@ -944,7 +952,10 @@ async def get_prompt(name: str, arguments: Optional[dict] = None) -> GetPromptRe
     if not mbti_lower:
         raise invalid_params(f"Unknown prompt: {name}. Available: {', '.join('mbti-' + t for t in MBTI_TYPES)}")
     mbti_type = mbti_lower.upper()
-    text = await persona_text(mbti_lower) + PICKED_INSTRUCTION.format(mbti_type=mbti_type)
+    persona = await persona_text(mbti_lower)
+    text = persona + PICKED_INSTRUCTION.format(mbti_type=mbti_type)
+    if f"{PERSONAL_ADJUSTMENTS_HEADER}\n\n{UNREADABLE_NOTE}" in persona:
+        text += PICKED_UNREADABLE
     return GetPromptResult(
         description=f"MindPersona {mbti_type} persona",
         messages=[PromptMessage(role="user", content=TextContent(type="text", text=text))]
@@ -972,8 +983,7 @@ async def persona_text(mbti_type: str) -> str:
             personal_adjustments = extract_adjustments(read_customized(customized_file))
         except UnreadableAdjustments as e:
             # The persona still loads; the model hears why the adjustments are missing and can say so
-            content += (f"\n\n{PERSONAL_ADJUSTMENTS_HEADER}\n\n(The user's saved adjustments could not be "
-                        f"read, so they are not applied. Tell the user: {e})")
+            content += f"\n\n{PERSONAL_ADJUSTMENTS_HEADER}\n\n{UNREADABLE_NOTE}{e})"
         if personal_adjustments:
             content += f"\n\n{PERSONAL_ADJUSTMENTS_HEADER}\n\n{personal_adjustments}"
 
