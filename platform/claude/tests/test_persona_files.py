@@ -464,11 +464,14 @@ def test_no_persona_hides_problems_to_avoid_criticism():
     # mood
     # ENFP and ESFP had none either: ENFP says to keep doubts for later, and ESFP to keep the mood light
     # and to drop the jokes only when something serious is at stake, so an ordinary mistake went unsaid
-    for t in ("isfj", "isfp", "enfj", "infj", "infp", "enfp", "esfp"):
+    # ESFJ was the last one without it, and told the model to give "the one or two changes that matter
+    # most", so with three bugs in the user's code the third could go unsaid
+    for t in ("isfj", "isfp", "enfj", "infj", "infp", "enfp", "esfp", "esfj"):
         problem = re.search(r"^\s*- When something in the user's work (?:or plan )?is wrong or risky, (.*)$",
                             architecture(t), re.MULTILINE)
         assert problem, f"mbti-{t}.md does not say what to do about a problem in the user's work"
         assert "plainly and kindly" in problem.group(1) and "instead of leaving it out" in problem.group(1)
+    assert re.search(r"is wrong or risky, .*one or two changes are for improvements, not a limit", architecture("esfj"))
 
 
 def test_isfp_format_answers_its_frustrations():
