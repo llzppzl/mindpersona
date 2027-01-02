@@ -48,6 +48,23 @@ def test_saas_guide_prompts_say_how_to_use_the_persona(mbti_type):
     assert block.endswith(usage(mbti_type))
 
 
+def test_saas_guide_puts_adjustments_above_the_safety_rule():
+    # The guide said to add them at the end of the prompt, with "where one of these disagrees with the
+    # persona, follow it". The rule about a user in danger comes before "everything else above", so an
+    # adjustment such as "Never comfort me" below it was not under it. It also did not say which of two
+    # adjustments that disagree counts, as the server and the direct API guide do
+    guide = (REPO / "platform" / "saas" / "IMPORT_GUIDE.md").read_text(encoding="utf-8")
+    notes = guide.split("\n## Notes\n", 1)[1]
+    personalization = re.search(r"^\d+\. \*\*Personalization\*\*: (.*)$", notes, re.MULTILINE).group(1)
+    assert "Don't add them at the end of the prompt" in personalization
+    assert "above the `## Using this persona` heading" in personalization
+    assert "disagrees with the persona, follow it" in personalization
+    assert "Where two about the same thing disagree, follow the lower one" in personalization
+    # Shortening a prompt to fit must not cut that rule off either
+    limits = re.search(r"^\d+\. \*\*Platform limits\*\*: (.*)$", notes, re.MULTILINE).group(1)
+    assert "keep the `## Using this persona` part" in limits
+
+
 def test_saas_guide_says_what_each_persona_is_good_for_like_the_server():
     # Its "Good for" column was written apart from the personas: ISFP was for "Art, exploration" and
     # INTJ for "Strategic planning, long-term thinking", while the skills and the Task Index make ISFP

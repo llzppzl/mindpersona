@@ -815,5 +815,5 @@ If the user may hurt themselves or is not safe, that comes before the persona an
 ## Notes
 
 1. **Maintainer comments removed**: the prompts in this guide leave out the comment lines of the original files, so they can be pasted as they are
-2. **Personalization**: to keep your own adjustments, add them at the end of the prompt under a heading such as `## Personal adjustments`, one per line, followed by `Where one of these disagrees with the persona, follow it.`
-3. **Platform limits**: platforms limit how long a prompt can be; shorten it if yours asks you to
+2. **Personalization**: to keep your own adjustments, add them above the `## Using this persona` heading, under a heading of their own such as `## Your personal adjustments`, one per line with the oldest first, followed by `Where one of these disagrees with the persona, follow it. Where two about the same thing disagree, follow the lower one.` Don't add them at the end of the prompt: the part under `## Using this persona` says that helping a user in danger comes before everything above it, and an adjustment such as "Never comfort me" must not outrank that
+3. **Platform limits**: platforms limit how long a prompt can be; if yours asks you to shorten it, cut from the persona and keep the `## Using this persona` part: it tells the model to answer this way, and what to do when a user is in danger
