@@ -68,6 +68,25 @@ def test_server_starts_and_serves_prompts_and_tools(tmp_path, monkeypatch):
     assert "update_mbti_memory" in {t.name for t in tools}
 
 
+def test_tools_say_whether_they_change_or_delete_anything():
+    """The tools had no annotations. The MCP spec then has a client assume the worst of each: that it
+    changes things, may delete, and reaches outside services. So listing the saved adjustments looked
+    as risky as deleting one."""
+    async def scenario(session, init):
+        return (await session.list_tools()).tools
+
+    hints = {t.name: field(t, "annotations") for t in run_session(scenario)}
+    assert all(hints.values()), hints
+    read_only = {name for name, hint in hints.items() if hint["readOnlyHint"]}
+    assert read_only == {"list_adjustments", "load_persona"}
+    assert hints["update_mbti_memory"]["readOnlyHint"] is False
+    assert hints["update_mbti_memory"]["destructiveHint"] is False  # it only adds
+    assert hints["remove_adjustment"]["readOnlyHint"] is False
+    assert hints["remove_adjustment"]["destructiveHint"] is True
+    # The server makes no network requests (SECURITY.md)
+    assert all(hint["openWorldHint"] is False for hint in hints.values())
+
+
 def test_an_unknown_prompt_is_an_invalid_params_error(tmp_path):
     """The MCP spec answers an unknown prompt name with "Invalid params" (-32602). Before, the error
     had code 0, and on mcp 2.x the server also wrote its whole traceback to stderr, which Claude Code
